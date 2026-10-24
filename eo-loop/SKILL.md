@@ -103,7 +103,7 @@ d) **回炉**——方案本身要改
 
 **交互式硬约束（全基底通用）**：节点派发一律走**交互式通道**——总控会话内 subagent，或 orca 交互终端 + dispatch task。**严禁 `codex exec`、`claude -p` 等一次性非交互式调用**承载节点：纯黑盒、无会话复用、无求裁决通道。
 
-**派发 prompt 纪律**：写目标、不写步骤——只给节点 skill 名、change 目录路径、本轮收敛标准、必要输入；命中 Execution Guard 时再附即时控制包；不复述下游流程；不要求 worker 中途回报进度。**Unknown 上报**：仅 A 类可先斩后奏随交付记录；B / C 类须变更前求裁决。
+**派发 prompt 纪律**：写目标、不写步骤——只给节点 skill 名、change 目录路径、本轮收敛标准、必要输入；命中 Execution Guard 时再附即时控制包；不复述下游流程；不要求 worker 中途回报进度。**回归范围按影响面**（[../eo-shared/ac-spec.md](../eo-shared/ac-spec.md)「起环境的纪律」）：收敛标准只写受影响的测试文件和项目常规绿灯，不写整套 e2e。全量回归在线段收口时由总控单独派一次。**Unknown 上报**：仅 A 类可先斩后奏随交付记录；B / C 类须变更前求裁决。
 
 **worker 复用纪律**：一个 change 的 loop 内，worker 按**角色**一次创建、跨轮次复用——修复回原 impl worker，核销回原复审方（增量核销依赖其上下文）。三条边界：① **复用边界 = 单个 change**——收敛组切换到下一 change 时按角色一律重建；上一 change 的 worker 上下文只属于该 change 的方案与代码真相，跨 change 续用即视为上下文污染；闸门结论（如 change-review）不可跨 change 继承，每个 change 独立过信号判定（granularity §5）。② **跨角色必须隔离**（review / test 绝不复用 impl worker——独立性是审查的价值）。③ 同 change 内重建仅当换执行者/模型、上下文已污染、或 worker 不可达。
 
