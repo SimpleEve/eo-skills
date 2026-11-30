@@ -12,21 +12,191 @@
 {
   "project": "sub2api",
   "title": "ClinePass 号池",
-  "summary": "上千个订阅账号挂在几十个出口 IP 上，按配额、限流、计费档位挑账号转发；Cline 一加价，当场暂停，再分清是账号还是出口的问题。",
-  "basedOn": { "commit": "89239a9", "date": "2026-11-30" },
-  "notes": ["原型：内容取自 change 记录，未对照代码核实"],
+  "summary": "上千个 Cline Pass 订阅账号挂在几十个出口 IP 上。网关按配额、限流、计费档位挑账号转发；Cline 一加价，守卫当场暂停，再分清是账号还是出口被标记，把账号迁到干净出口。",
+  "basedOn": {
+    "commit": "89239a9",
+    "date": "2026-11-30"
+  },
+  "stats": [
+    {
+      "v": "≥ 2 倍",
+      "l": "单个请求就判为升档"
+    },
+    {
+      "v": "30",
+      "l": "每个出口最多承载的活跃账号"
+    },
+    {
+      "v": "15 分 → 6 时",
+      "l": "暂停后复测间隔，翻倍封顶"
+    },
+    {
+      "v": "3",
+      "l": "一个请求最多换几个账号"
+    },
+    {
+      "v": "90 秒",
+      "l": "等不到响应头就换号"
+    }
+  ],
+  "notes": [
+    "原型：取自 change 记录、生产手册与 config.go 默认值，未逐条对照代码核实"
+  ],
   "parts": [
+    {
+      "type": "flow",
+      "title": "系统架构",
+      "mermaid": "flowchart LR\n  subgraph CALLER[调用方]\n    PR[PandaRouter<br/>等下游网关]\n    ADM[管理员<br/>Vue 管理端]\n  end\n  subgraph GW[sub2api · Go + Gin]\n    H[gateway handler<br/>鉴权 · 入账]\n    SCH[调度器<br/>选账号 · 换号]\n    FW[ClinePass 转发<br/>流式 · 超时]\n    G[计费守卫<br/>判档 · 定性 · 迁移]\n    AA[admin API]\n  end\n  subgraph STORE[存储]\n    PG[(PostgreSQL<br/>账号 · 代理 · 守卫表)]\n    RD[(Redis<br/>并发槽 · 令牌桶)]\n  end\n  PX[出口代理<br/>直连 · 静态 ISP]\n  UP[Cline Pass 上游]\n  PR --> H --> SCH --> FW --> PX --> UP\n  SCH --> RD\n  SCH --> PG\n  FW --> G --> PG\n  ADM --> AA --> PG",
+      "steps": [
+        {
+          "on": [
+            "PR",
+            "H"
+          ],
+          "say": "下游网关把请求转进来，先鉴权"
+        },
+        {
+          "on": [
+            "H",
+            "SCH",
+            "RD",
+            "PG"
+          ],
+          "say": "调度器挑账号：账号状态在 Postgres，并发槽和令牌桶在 Redis"
+        },
+        {
+          "on": [
+            "SCH",
+            "FW",
+            "PX",
+            "UP"
+          ],
+          "say": "经账号绑定的出口代理转发到 Cline"
+        },
+        {
+          "on": [
+            "FW",
+            "G",
+            "PG"
+          ],
+          "say": "响应交给计费守卫判档，暂停和标记写进数据库"
+        },
+        {
+          "on": [
+            "ADM",
+            "AA",
+            "PG"
+          ],
+          "say": "管理端改账号、代理、守卫模式，都走 admin API"
+        }
+      ]
+    },
+    {
+      "type": "flow",
+      "title": "部署架构",
+      "mermaid": "flowchart LR\n  subgraph DEV[本机 Mac]\n    SRC[干净 worktree] --> IMG[buildx 构建<br/>linux/amd64 镜像]\n  end\n  subgraph SRV[生产服务器 · docker compose]\n    REL[发布脚本<br/>prepare · deploy]\n    BK[备份<br/>override · pg_dump]\n    APP[sub2api 容器<br/>:8380 · /health]\n    PG[(sub2api-postgres)]\n    RD[(sub2api-redis)]\n    TLS[opencode-tls-proxy]\n  end\n  PRD[PandaRouter]\n  PX[出口代理]\n  UP[Cline Pass]\n  IMG -->|ssh 管道 · docker load| REL\n  REL -->|先备份| BK\n  REL -->|切镜像| APP\n  APP --> PG\n  APP --> RD\n  APP --> TLS\n  PRD --> APP --> PX --> UP",
+      "steps": [
+        {
+          "on": [
+            "SRC",
+            "IMG"
+          ],
+          "say": "本机用干净 worktree 构建 amd64 镜像"
+        },
+        {
+          "on": [
+            "IMG",
+            "REL"
+          ],
+          "say": "镜像经 ssh 管道传到服务器，docker load"
+        },
+        {
+          "on": [
+            "REL",
+            "BK"
+          ],
+          "say": "prepare：备份 compose override、数据库和容器状态"
+        },
+        {
+          "on": [
+            "REL",
+            "APP"
+          ],
+          "say": "deploy：切镜像；回滚就是把 override 指回旧镜像"
+        },
+        {
+          "on": [
+            "APP",
+            "PG",
+            "RD",
+            "TLS"
+          ],
+          "say": "同一个 compose 里跑着 Postgres、Redis 和 TLS 代理"
+        },
+        {
+          "on": [
+            "PRD",
+            "APP",
+            "PX",
+            "UP"
+          ],
+          "say": "线上链路：PandaRouter → sub2api → 出口 → Cline"
+        }
+      ]
+    },
     {
       "type": "flow",
       "title": "一个请求怎么走",
       "mermaid": "flowchart LR\n  R[请求] --> S[调度器<br/>K 选最闲]\n  S --> A[(账号池<br/>冷却 · 周配额 · 暂停)]\n  S --> B[令牌桶<br/>出口 × 模型]\n  B --> F[转发<br/>首字节 / 停滞超时]\n  F -->|出口 IP| U[Cline 上游]\n  F -.超时、空响应.-> S\n  U -->|配额错误| Q[立即冷却]\n  U -->|实收 ÷ 底价| T[计费守卫]\n  T -->|≥ 2 倍| P[暂停 + 探针定性]\n  P -->|出口被标记| X[停用出口<br/>账号限量迁走]\n  P -->|账号被标记| L[被标记账号列表]\n  Q --> A",
       "steps": [
-        { "on": ["R", "S", "A"], "say": "从 K 个候选里挑最空闲的账号" },
-        { "on": ["S", "B", "F", "U"], "say": "过令牌桶，经账号绑定的出口 IP 转发" },
-        { "on": ["F", "S"], "say": "超时或空响应：换个账号重来" },
-        { "on": ["U", "Q", "A"], "say": "配额错误带着重置时间：立刻冷却" },
-        { "on": ["U", "T", "P"], "say": "每个响应都判计费档位，≥ 2 倍就暂停" },
-        { "on": ["P", "X", "L"], "say": "再分清：是出口还是账号被标记" }
+        {
+          "on": [
+            "R",
+            "S",
+            "A"
+          ],
+          "say": "从 K 个候选里挑最空闲的账号"
+        },
+        {
+          "on": [
+            "S",
+            "B",
+            "F",
+            "U"
+          ],
+          "say": "过令牌桶，经账号绑定的出口 IP 转发"
+        },
+        {
+          "on": [
+            "F",
+            "S"
+          ],
+          "say": "超时或空响应：换个账号重来，最多 3 个"
+        },
+        {
+          "on": [
+            "U",
+            "Q",
+            "A"
+          ],
+          "say": "配额错误带着重置时间：立刻冷却"
+        },
+        {
+          "on": [
+            "U",
+            "T",
+            "P"
+          ],
+          "say": "每个响应都判计费档位，≥ 2 倍就暂停"
+        },
+        {
+          "on": [
+            "P",
+            "X",
+            "L"
+          ],
+          "say": "再分清：是出口还是账号被标记"
+        }
       ]
     },
     {
@@ -46,35 +216,300 @@
       ]
     },
     {
+      "type": "state",
+      "title": "账号状态",
+      "mermaid": "stateDiagram-v2\n  direction LR\n  可用 --> 冷却: 配额错误\n  冷却 --> 可用: 到重置时间\n  可用 --> 周配额停调: 周用量到阈值\n  周配额停调 --> 可用: 周一 0 点 UTC\n  可用 --> 暂停: 请求 ≥ 2 倍\n  暂停 --> 账号被标记: 两个干净出口都升档\n  暂停 --> 可用: 复测 1 倍\n  账号被标记 --> 可用: 复测 1 倍",
+      "steps": [
+        {
+          "on": [
+            "可用",
+            "冷却"
+          ],
+          "say": "配额错误：按响应体里的重置时间冷却，到点自动回来"
+        },
+        {
+          "on": [
+            "可用",
+            "周配额停调"
+          ],
+          "say": "周用量到阈值就停调，周一 00:00 UTC 自动恢复"
+        },
+        {
+          "on": [
+            "可用",
+            "暂停"
+          ],
+          "say": "任一请求 ≥ 2 倍：立即暂停，15 分钟起翻倍复测，封顶 6 小时"
+        },
+        {
+          "on": [
+            "暂停",
+            "账号被标记"
+          ],
+          "say": "经两个干净出口都升档：是账号自己被标记，进单独列表"
+        },
+        {
+          "on": [
+            "暂停",
+            "账号被标记",
+            "可用"
+          ],
+          "say": "复测经干净出口发，回到 1 倍就恢复"
+        }
+      ]
+    },
+    {
+      "type": "state",
+      "title": "出口状态",
+      "mermaid": "stateDiagram-v2\n  direction LR\n  未验证 --> 干净: 验证探针 1 倍\n  干净 --> 待确认: 本出口有账号升档\n  待确认 --> 干净: 确认探针 1 倍\n  待确认 --> 已标记: 确认探针也升档\n  已标记 --> 干净: 恢复探针 1 倍 · 人工 release",
+      "steps": [
+        {
+          "on": [
+            "未验证",
+            "干净"
+          ],
+          "say": "刚清空或刚恢复的出口没流量，先发验证探针，1 倍才算干净"
+        },
+        {
+          "on": [
+            "干净",
+            "待确认"
+          ],
+          "say": "出口上有账号升档：换一个账号经它确认，每 15 分钟最多一次"
+        },
+        {
+          "on": [
+            "待确认",
+            "已标记"
+          ],
+          "say": "确认也升档：标记、停用，全部账号一次迁走"
+        },
+        {
+          "on": [
+            "已标记",
+            "干净"
+          ],
+          "say": "每 2 小时发恢复探针；1 倍就恢复，迁走的账号不搬回"
+        }
+      ]
+    },
+    {
+      "type": "facts",
+      "title": "关键参数",
+      "say": "这些都是配置项，默认值取自 config.go；括号里注明线上改过的",
+      "items": [
+        {
+          "k": "判升档",
+          "v": "实收 ÷ 底价 ≥ `2.0`，单个请求即判",
+          "ref": "`audit_tier_threshold`"
+        },
+        {
+          "k": "暂停复测",
+          "v": "15 分钟起，翻倍，封顶 360 分钟",
+          "ref": "`audit_pause_cooldown_*`"
+        },
+        {
+          "k": "出口容量",
+          "v": "每出口活跃账号 ≤ `30`，只往干净出口迁",
+          "ref": "`audit_exit_account_cap`"
+        },
+        {
+          "k": "干净出口",
+          "v": "30 分钟内 ≥ 2 个号按 1 倍，或 6 小时内验证探针 1 倍",
+          "ref": "`audit_clean_*`"
+        },
+        {
+          "k": "恢复探针",
+          "v": "已标记的出口每 120 分钟探一次",
+          "ref": "`audit_exit_recovery_probe_minutes`"
+        },
+        {
+          "k": "保险丝",
+          "v": "15 分钟内 ≥ 20% 且 ≥ 10 个号升档：只告警",
+          "ref": "`audit_fuse_*`"
+        },
+        {
+          "k": "响应头超时",
+          "v": "ClinePass 90 秒（全局默认 600 秒）",
+          "ref": "`clinepass_response_header_timeout`"
+        },
+        {
+          "k": "周配额停调",
+          "v": "线上设 95；不配时是 100，等于不停调",
+          "ref": "`account_scheduling_thresholds`"
+        }
+      ]
+    },
+    {
+      "type": "facts",
+      "title": "数据与入口",
+      "say": "出了问题先看这里：表、接口、脚本和手册",
+      "items": [
+        {
+          "k": "暂停记录",
+          "v": "`clinepass_billing_pauses`：暂停、定性结论、每次复测",
+          "ref": "迁移 242 · 244"
+        },
+        {
+          "k": "出口标记",
+          "v": "`clinepass_ip_quarantines`：已标记、验证时刻、验证账号",
+          "ref": "迁移 240 · 244"
+        },
+        {
+          "k": "守卫事件",
+          "v": "`clinepass_ip_audit_events`：exit_probe、exit_flagged、account_flagged…",
+          "ref": "迁移 240"
+        },
+        {
+          "k": "模式开关",
+          "v": "`/admin/cn-providers/audit/mode`：observe 只记事件，auto 自动处置",
+          "ref": "#23"
+        },
+        {
+          "k": "管理接口",
+          "v": "出口 release、被标记账号列表 `audit/flagged-accounts`",
+          "ref": "#25"
+        },
+        {
+          "k": "管理端",
+          "v": "代理管理页：风险列、被标记账号",
+          "ref": "#25"
+        },
+        {
+          "k": "巡检脚本",
+          "v": "`tools/clinepass_billing_risk_check.py`",
+          "ref": "#25"
+        },
+        {
+          "k": "上线与回滚",
+          "v": "生产手册 §2 部署回滚、§4.3 上线步骤与核对 SQL",
+          "ref": "`eo/handbook/deploy`"
+        }
+      ]
+    },
+    {
       "type": "choices",
       "title": "为什么这样",
       "items": [
-        { "pick": "每个请求判档", "drop": "6 小时窗口对账单", "why": "响应里的扣费和账单逐条相等，零延迟", "ref": "#23" },
-        { "pick": "干净出口发探针", "drop": "原出口复测", "why": "出口被标记时，原地复测永远升档", "ref": "#25" },
-        { "pick": "配额错误立刻冷却", "drop": "先探测再冷却", "why": "探测拖慢标记，曾晚 82 秒", "ref": "#14" },
-        { "pick": "按出口 × 模型限流", "drop": "全池一个桶", "why": "上游就是按出口和模型分别限流", "ref": "#10 #11" }
+        {
+          "pick": "每个请求判档",
+          "drop": "6 小时窗口对账单",
+          "why": "响应里的扣费和账单逐条相等，零延迟",
+          "ref": "#23"
+        },
+        {
+          "pick": "干净出口发探针",
+          "drop": "原出口复测",
+          "why": "出口被标记时，原地复测永远升档",
+          "ref": "#25"
+        },
+        {
+          "pick": "标记出口不按时间解除",
+          "drop": "熔断 2 小时到期",
+          "why": "被标记的出口 17 小时后仍未恢复",
+          "ref": "#25"
+        },
+        {
+          "pick": "出口停调写进数据库",
+          "drop": "只在进程里挡",
+          "why": "旧选号路径和旧镜像也认",
+          "ref": "#25"
+        },
+        {
+          "pick": "配额错误立刻冷却",
+          "drop": "先探测再冷却",
+          "why": "探测拖慢标记，曾晚 82 秒",
+          "ref": "#14"
+        },
+        {
+          "pick": "按出口 × 模型限流",
+          "drop": "全池一个桶",
+          "why": "上游就是按出口和模型分别限流",
+          "ref": "#10 #11"
+        },
+        {
+          "pick": "空响应隔离到模型",
+          "drop": "冷却整个账号",
+          "why": "同一账号的其他模型还能用",
+          "ref": "#07"
+        }
       ]
     },
     {
       "type": "tradeoffs",
       "title": "取舍",
       "items": [
-        { "gain": "零延迟、不轮询账单", "cost": "升档账号先多扣一次", "ref": "#23" },
-        { "gain": "干净出口不被塞满", "cost": "满了账号只能继续停着", "ref": "#25" },
-        { "gain": "全被标记时一分不多扣", "cost": "整池暂停、不服务", "ref": "#25" },
-        { "gain": "保险丝不会放掉暂停", "cost": "全局调价只告警，要人看", "ref": "#25" }
+        {
+          "gain": "零延迟、不轮询账单",
+          "cost": "升档账号先多扣一次",
+          "ref": "#23"
+        },
+        {
+          "gain": "干净出口不被塞满",
+          "cost": "满了账号只能继续停着",
+          "ref": "#25"
+        },
+        {
+          "gain": "全被标记时一分不多扣",
+          "cost": "整池暂停、不服务",
+          "ref": "#25"
+        },
+        {
+          "gain": "保险丝不会放掉暂停",
+          "cost": "全局调价只告警，要人看",
+          "ref": "#25"
+        }
       ]
     },
     {
       "type": "risks",
       "title": "会在哪里坏",
       "items": [
-        { "when": "停调阈值没配", "then": "整池反复撞 429", "guard": "上线先配 95", "ref": "手册" },
-        { "when": "额度快照滞后", "then": "撞帽账号晚停调", "guard": "阈值留缓冲", "tone": "warn", "ref": "手册" },
-        { "when": "一个出口账号太多", "then": "可能被整片标记", "guard": "迁移上限 30", "tone": "warn", "ref": "#25" },
-        { "when": "代理删了账号还挂着", "then": "出站在代理页看不到", "ref": "11-05" },
-        { "when": "Redis 内存超限", "then": "并发计数失真", "guard": "内存上限已抬高", "ref": "D2" },
-        { "when": "响应缺扣费字段", "then": "守卫判不了档", "guard": "计入失明统计", "tone": "warn", "ref": "#23" }
+        {
+          "when": "停调阈值没配",
+          "then": "整池反复撞 429",
+          "guard": "上线先配 95",
+          "ref": "手册"
+        },
+        {
+          "when": "额度快照滞后",
+          "then": "撞帽账号晚停调",
+          "guard": "阈值留缓冲",
+          "tone": "warn",
+          "ref": "手册"
+        },
+        {
+          "when": "一个出口账号太多",
+          "then": "可能被整片标记",
+          "guard": "迁移上限 30",
+          "tone": "warn",
+          "ref": "#25"
+        },
+        {
+          "when": "代理删了账号还挂着",
+          "then": "出站在代理页看不到",
+          "ref": "11-05"
+        },
+        {
+          "when": "Redis 内存超限",
+          "then": "并发计数失真",
+          "guard": "内存上限已抬高",
+          "ref": "D2"
+        },
+        {
+          "when": "响应缺扣费字段",
+          "then": "守卫判不了档",
+          "guard": "计入失明统计",
+          "tone": "warn",
+          "ref": "#23"
+        },
+        {
+          "when": "回滚到 db8f7fb96 及更早",
+          "then": "旧选号路径放出已标记出口的账号",
+          "guard": "按手册 4.3 手动止损",
+          "tone": "warn",
+          "ref": "手册"
+        }
       ]
     }
   ]
