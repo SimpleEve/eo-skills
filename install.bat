@@ -31,7 +31,7 @@ if exist "%USERPROFILE%\.codex" call :link_agent ".codex" "Codex" || exit /b 1
 if exist "%USERPROFILE%\.gemini\antigravity" call :link_agent ".gemini\antigravity" "Antigravity" || exit /b 1
 
 echo 安装完成。
-echo 提示: eo-* CLI (eo-helper / eo-board / eo-sync 及其适配器) 暂不支持 Windows 原生安装 (eo-sync 的并发锁依赖 POSIX fcntl)，可在 WSL 下用 install.sh 接线。
+echo 提示: 在项目里运行 /eo-init 开始（旧布局的项目会自动迁移到 eo/）。
 exit /b 0
 
 ::link_into_shared — junction 到跨 agent 标准位

@@ -1,10 +1,10 @@
 # Research 调研沉淀规范（单一来源）
 
-> 生产方：任何产出调研的场景（子 agent 调研、人工整理、brainstorming 的资料收集）。消费方：eo-recall（缘由瀑布）、eo-change（事实自查，涉及外部世界时）。目标：**调研过的结论不重新调研**。
+> 生产方：任何产出调研的场景（子 agent 调研、人工整理、eo-change 澄清时的有界调研）。消费方：eo-change（事实自查，涉及外部世界时）、eo-fix（取证）。目标：**调研过的结论不重新调研**。
 
 ## 目录与文件
 
-`<project_root>/research/` 下每篇一个主题，可按子目录分批（如 `research/auth-survey/`）。frontmatter 必填：
+`eo/research/` 下每篇一个主题，可按子目录分批（如 `research/auth-survey/`）。frontmatter 必填：
 
 ```markdown
 ---
@@ -34,4 +34,4 @@ summary: <一句话结论——检索锚点，必填>
 
 - **谁产出谁建/更新 INDEX**——没进索引的调研等于没做
 - 结论被证伪 → frontmatter 加 `status: superseded` 并指向新篇；不删文件
-- 本目录不写教训（归 lessons/）、不写决策（归 decisions/）——它只回答「外部世界是什么样」
+- 本目录不写规则（归 eo/handbook/constraints/）、不写决策（归 eo/decisions.md）——它只回答「外部世界是什么样」

@@ -1,0 +1,78 @@
+---
+topic: eo-skills-restructure
+status: open          # open | settled | dropped
+created: 2026-11-30
+updated: 2026-11-30
+---
+
+# eo-skills 重构：目录精简、白板、两层主控、观测台
+
+## 要解决什么
+
+接入 eo 的 18 个项目目录各不相同（vault/本地两种放法、四代配置并存、eo-doc 下十几种子目录），文档和 skill 越长越重（单个 change 最多 2432 行，AGENTS.md 最长 311 行）；eo-board/eo-sync 没人用，真正要的是一眼看到"哪里要我拍板"。按四个话题依次改：① 目录精简 + 删 board/sync → ② 白板 → ③ 两层主控 → ④ 观测台。先讨论到足够明确再落地。
+
+## 已定
+
+| # | 决定 | 理由 | 日期 |
+|---|---|---|---|
+| T1 | eo 的东西全部收进项目内 `eo/` 一个目录，内部按 v4 分域 | fork 项目（sub2api、t3-extend）根目录 docs/ 属于上游；公开仓库可整体软链到私有库 | 11-30 |
+| T2 | 决策、调研、路线全部回仓库，不再用 Obsidian vault | board/sync 删除后 vault 只剩镜像作用 | 11-30 |
+| T3 | 删 `.eo-project.json` / `.local.json`；skill 前置检查改为"能找到 `eo/`" | 去掉 board/vault 后配置里没有必须的字段 | 11-30 |
+| T4 | 删 eo-board / eo-sync / eo-helper、`~/.eo/projects.json`、Obsidian 卡片、`eo-shared/board-github.md` | 伪需求；观测改由话题④的观测台承担 | 11-30 |
+| T5 | 删 GitHub issue/PR 同步 | PR 交给话题③的合入流程 | 11-30 |
+| T6 | 老项目懒迁移：在哪个项目跑 eo-init，发现旧布局就迁哪个 | 不批量动 18 个项目 | 11-30 |
+| T7 | 根目录 `DESIGN.md` 保留，只放 design token | 和 README 职责分离 | 11-30 |
+| T8 | 原型放 `eo/prototype/`，不放 tmp | 跨机器协作要看得见 | 11-30 |
+| T9 | AGENTS.md 规范：标题定位+当前阶段 / 北极星 / 目录 / 动手前先读 / 红线 / 裁决顺序 / eo 块，固定 7 段、≤80 行，只留一个 ≤8 行的 eo 块；北极星 = 一句可观察的成功状态 + 2–4 条支柱，只经 eo-record 改；老项目由 init 出改写稿，用户确认后替换 | 现在注入块占一半篇幅，北极星和目录指引反被挤后 | 11-30 |
+| T10 | 有前端的项目 init 必生成 `ui.md`：Token / 原子与变体 / 复合与骨架 / 页面四层，"第二次出现就抽"，门禁脚本；eo-change 碰 UI 先列需要的原子与变体，缺的排第一批 | 出现过每页各写一套、不抽组件的项目 | 11-30 |
+| T11 | eo-change 澄清改 grilling：能查的自己查（可派子 agent），每轮问完"前置已定"的一层、≤6 题、每题带推荐答案；问完复述共识、确认后才写 change.md；小改 0 问 | 成批问对用户更快；替换"每轮 1–2 问" | 11-30 |
+| T12 | 跨会话 / 要拆多个 change / 未定做不做的讨论落"议题" `eo/topics/<slug>.md`；能装进一个 change 的直接写进 change.md；同时满足"难撤回、没上下文会让人意外、确有取舍"才进 `decisions.md` | 多会话共享信息；防 decisions.md 膨胀 | 11-30 |
+| T13 | backlog 改单文件 `eo/backlog.md`，一行一条带日期和来源；eo-record 写入，eo-change 开单时看相关条目；不留 eo-backlog skill | 没有 Obsidian 看板后不需要一卡一文件 | 11-30 |
+| T14 | lessons 能写成规则的进 `handbook/constraints/`，写不成规则的不留 | 一条教训要么约束以后的行为，要么没用 | 11-30 |
+| T15 | skill 保留 10 个：init、change、implement、fix、test、review（并入方案审查模式）、loop、archive、record（写决策/规则/待办/议题）、handoff；删 brainstorming、design、doc-manager、recall、backlog | 近 75 天调用量；v4 删掉的 fix（139 次）、archive（29 次）要留 | 11-30 |
+| T16 | change 目录：change.md ≤60、implement / change-review / test / review 各 ≤80、acceptance 按需 ≤50；一个文件一个写入方，只写当前状态；evidence.md 不再单独产出（自动项证据进 test.md 或 implement.md） | 并行闸门零写冲突；sub2api 单个 change 2432 行的根因是按轮次追加 | 11-30 |
+| T17 | status 改为 draft → confirmed → implementing → verifying → awaiting-human → archived，另有 blocked；去掉 reviewed | 测试与审查并行，一个 verifying 覆盖；awaiting-human / blocked 就是「等你」 | 11-30 |
+| T18 | 全局 CLAUDE.md 删掉 tasks/todo.md、tasks/lessons.md 约定；有 eo/ 的项目不再用 tasks/ | 两套记法并存 | 11-30 |
+| T19 | eo-skills 仓库删 cli/、全部测试（含口径测试）、根目录 docs/；install.sh 不再链 CLI | 口径测试锁死措辞，妨碍精简 | 11-30 |
+| T20 | SKILL.md ≤120 行，eo-shared 每篇 ≤80 行，超了拆进 references/ | v4 的 30–65 行压不下有依据的规则 | 11-30 |
+| T21 | 话题①定完先落地：先改 eo-skills 本身，再拿 sub2api 试点迁移，再开话题② | ①是删减重排，与后续话题无依赖 | 11-30 |
+
+目录（T1 + T7 + T8 + T12 + T13 合起来）：
+
+```text
+<repo>/
+├─ AGENTS.md            ≤80 行，7 段
+├─ CLAUDE.md            只有一行 @AGENTS.md
+├─ DESIGN.md            有 UI 才有：design token
+├─ eo/
+│  ├─ docs/             What：README.md 总览（白板放这里，话题②定格式）、milestones.md、modules/
+│  ├─ decisions.md      Why：D 条决策日志，冲突时以它为准
+│  ├─ backlog.md        待办，一行一条
+│  ├─ topics/           议题记录
+│  ├─ research/         调研快照，写完不改
+│  ├─ prototype/        原型
+│  ├─ handbook/         How：INDEX.md（≤35 行）、constraints/（每篇 ≤120 行）、deploy/
+│  └─ changes/          INDEX.md + <NN>-<slug>/
+└─ tmp/eo/              可随时删，不进 git
+```
+
+## 待定
+
+话题①已全部定完。后续话题：
+- ② 白板格式与闭卷验证强度（t3-extend 会话遗留：讲错必须弄懂、不拦合入，强度待定）
+- ③ 两层主控与合入队列
+- ④ 观测台
+
+## 查到的事实
+
+- v4 在 eve-agent 机器 `/Users/agent-eve/projects/eo-skills` 的本地分支 `v4`（4 个提交，未推送）；删 2.8 万行，8 个 skill，单篇 30–65 行
+- 近 75 天调用次数（Claude Skill 调用 + Codex `$eo-*`）：review 235、test 183、fix 139、implement 103、change-review 60、doc-manager 55、change 33、loop 31、archive 29、project-init 23、brainstorming 22、backlog 20、handoff 9、recall 4、design 4、project-record 0
+- 18 个接入项目：8 个 vault、10 个本地 `.eo-project/`；5 个开着 GitHub 同步
+- anti 的 AGENTS.md 99 行，约 50 行是 4 段注入块；cmax 311 行
+- sub2api 的 `docs/` 大部分来自上游作者；AGENTS.md 与 CLAUDE.md 两份内容完全相同
+- grilling 原文：mattpocock/skills 的 `skills/productivity/grilling`；写文档的部分在 `skills/engineering/domain-modeling`（ADR 三条件）
+
+## 产出
+
+- 决策：D7（eo/ 单目录）、D8（删 board / sync）、D9（10 个 skill）、D10（成批提问），见 eo/decisions.md
+- 落地：分支 restructure-eo-dir（eo-skills 本身）；试点：sub2api 迁移（进行中）

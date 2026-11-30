@@ -1,42 +1,29 @@
-# review.md 固定模板（v3 简版）
+# review.md 模板（代码审查）
 
-eo-review 按下方模板写入 `eo-doc/changes/<change-id>/review.md`。**覆盖式**：复审时整体重写（历史由 git 兜）——先核销上一版未决清单（fixed → verified / 回 open），再加上新发现。
+写入 `eo/changes/<NN>-<slug>/review.md`，**覆盖重写，≤80 行**。复核轮先核销上一版条目（fixed 按修复 commit 复验 → verified / 回 open），再加新发现。
 
 ```markdown
----
-title: <功能名称>代码审查报告
-change_id: <change-id>
-created: YYYY-MM-DD
-summary: 一句话审查结论。
----
-
-# <功能名称> 代码审查报告
-
-> 关联：[change.md](change.md)（检查表：其 §2）｜ 日期：YYYY-MM-DD ｜ 基线：<HEAD short-sha>
-> 结论：通过 / 不通过（P0 x 条）/ 有保留通过（P1 x 条）
-
-## Finding 清单
-
-<!-- 核销：fixed 项按修复 commit 复验 → verified / 回 open；
-     waived = 用户当场裁决不修（附原话要点，不阻塞归档）。
-     根因枚举：implementation / test-asset / requirement（实为需求问题 → 建议回炉） -->
+# 代码审查 — #14 批量导出
+> 结论：通过 / 不通过（P0 x）/ 有保留通过（P1 x）｜ 基线 <short-sha> ｜ 更新 YYYY-MM-DD
 
 | ID | 级别 | 摘要 | 位置 | 根因 | 状态 |
-|----|------|------|------|------|------|
-| P0-1 | P0 | <一句话> | `file:line` | implementation | open / fixed / verified / waived |
+|---|---|---|---|---|---|
+| R-1 | P0 | <一句话> | `src/export/zip.ts:42` | implementation | open / fixed / verified / waived |
 
-## AC 覆盖检查
+## AC 覆盖
+| AC | 结果 | 依据 |
+|---|---|---|
+| AC-1 | ✅ / ❌ / ⚠️ | <测试或代码位置> |
 
-| AC | 状态 |
-|----|------|
-| AC-1 | ✅ / ❌ / ⚠️ |
+## 硬约束核对
+- <篇目 / 红线>：✅ 或 R-x
 
-## P0 - 必须修复（阻塞）
+## 试过的攻击面
+- <构造过的对抗输入、核验过的前提、推演过的失败路径>
 
-### [P0-1] <标题>
-- 位置：`file:line` ｜ 描述 ｜ 影响 ｜ 建议（不写代码）
-
-## P1 - 建议修复（不阻塞）
-
-## P2 - 可选优化
+## 非阻塞观察
+- <P2 一句话>（去向：本 change 内 / 后续 change / 记入 eo/backlog.md）
 ```
+
+- 根因：`implementation`（业务代码）/ `test-asset`（测试本身）/ `requirement`（验收口径或方案有误，建议回 /eo-change）
+- `waived` = 用户当场裁决不修，附原话要点，不阻塞归档

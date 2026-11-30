@@ -1,0 +1,46 @@
+# 决策日志
+
+> 只追加。冲突时最新一条为准。收录门槛：难撤回 + 没上下文会让人意外 + 确实有取舍。
+
+## D1 修复循环收敛靠事后熔断（2026-07-19）
+- 定了什么：修复轮次到 3 轮或各轮失败位置互不相同 → 停下交用户裁决，可选卡点检查（新鲜上下文判根因）；回炉走轻量协议，不冻结文件
+- 为什么：AI 审查循环到零 finding 没有先例，LLM 审查方不幂等，自我修正收益集中在前 1–2 轮
+- 后续：v3 去掉了 fix_rounds / plan_revision 计数字段，轮次凭报告与对话判断
+
+## D2 eo-dashboard 废弃，eo-board 为唯一呈现层（2026-07-24）
+- 定了什么：cli/eo-board 单 / 多项目一体，新建 `~/.eo/projects.json` 注册表
+- 后续：被 D8 推翻
+
+## D3 Obsidian 降级为可选镜像，项目记录默认进仓库（2026-07-24）
+- 定了什么：新项目默认 local 模式、管理侧随仓库提交；存量 vault 项目保持不迁
+- 后续：「存量不迁」被 D7 推翻
+
+## D4 投影层插件化为 eo-sync（2026-07-24）
+- 定了什么：CLI 为核、skill 薄壳；适配器走 PATH 发现，单向同步，归档自动触发
+- 后续：被 D8 推翻
+
+## D5 eo-sync 增加 watch 自动档（2026-07-25）
+- 后续：被 D8 推翻
+
+## D6 eo-board --all 聚合页改为 change 流首页并支持路由下钻（2026-07-27）
+- 后续：被 D8 推翻
+
+## D7 推翻 D3：eo 的东西全部收进项目内 `eo/` 一个目录，不再用 vault（2026-11-30）
+- 定了什么：项目记录与代码侧文档合并进 `eo/`，按回答的问题分域（docs / decisions.md / research / handbook / changes / topics / prototype）；删 `.eo-project.json`；老项目在下次跑 eo-init 时迁移
+- 为什么：18 个项目放法各异、配置四代并存；fork 项目根目录的 docs/ 属于上游，摊在根目录会冲突；单目录也方便公开仓库整体软链到私有库
+- 来源：议题 eo-skills-restructure T1–T3、T6
+
+## D8 推翻 D2、D4–D6：删除 eo-board / eo-sync / eo-helper 与 GitHub 同步（2026-11-30）
+- 定了什么：删 cli/ 与全部测试；观测改由后续的白板与观测台承担
+- 为什么：看板按状态分列抓不住重点，真正要的是一眼看到「哪里要我拍板」；同步层是伪需求
+- 来源：议题 eo-skills-restructure T4、T5
+
+## D9 skill 精简到 10 个，保留 fix 与 archive（2026-11-30）
+- 定了什么：保留 init、change、implement、fix、test、review（含方案审查）、loop、archive、record、handoff；删 brainstorming、design、doc-manager、recall、backlog、change-review（并入 review）
+- 为什么：按近 75 天调用量取舍；v4 删掉的 fix（139 次）与 archive（29 次）用量高，保留
+- 来源：议题 eo-skills-restructure T15
+
+## D10 开 change 前成批问完决定，替代「每轮 1–2 问」（2026-11-30）
+- 定了什么：事实自己查；一轮问完前置已定的那层问题，≤6 题，每题带推荐答案；问完复述、确认后才写 change.md
+- 为什么：逐题挤牙膏拖长会话，用户成批作答更快；做法借自 grilling
+- 来源：议题 eo-skills-restructure T11

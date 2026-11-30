@@ -15,9 +15,7 @@ usage() {
   - ~/.codex/skills                 (Codex)
   - ~/.gemini/antigravity/skills    (Antigravity)
   与 skills CLI（npx skills add）落位同构；目标已有同名条目时跳过不覆盖。
-  并把 cli/ 下的命令 (eo-helper 日常入口 + eo-board 看板 + eo-sync 同步核
-  + eo-sync-obsidian/eo-sync-github 适配器) 链接进 EO_BIN_DIR (默认 ~/.local/bin，可覆盖)。
-  这些 CLI 为 POSIX-only。
+  已删除的旧 skill 留下的悬空 eo-* 软链会被清理。
 EOF
 }
 
@@ -111,21 +109,18 @@ else
   fi
 fi
 
-# skill 目录可能是仓库根，也可能是仓库下的 skills/；cli/ 恒在仓库根
-if [ "$(basename -- "$skills_dir")" = "skills" ]; then
-  repo_root=$(dirname -- "$skills_dir")
-else
-  repo_root=$skills_dir
-fi
-
 shared_dir="$HOME/.agents/skills"
 
-# eo-doc 是本仓库自身的 dogfood 文档（change 工件 + 项目手册），非分发内容
-is_excluded() {
-  case "$1" in
-    eo-doc) return 0 ;;
-    *) return 1 ;;
-  esac
+# 清理目录下悬空的 eo-* 软链（指向已删除的旧 skill 或旧 CLI）
+prune_dangling() {
+  prune_dir=$1
+  [ -d "$prune_dir" ] || return 0
+  for link_path in "$prune_dir"/eo-*; do
+    if [ -L "$link_path" ] && [ ! -e "$link_path" ]; then
+      rm "$link_path"
+      echo "清理悬空链接: $link_path"
+    fi
+  done
 }
 
 # 软链 $2 -> $1；目标已存在且有效则跳过，悬空软链则修复
@@ -154,10 +149,6 @@ link_into_shared() {
   for skill_dir in "$skills_dir"/eo-*; do
     [ -d "$skill_dir" ] || continue
     skill_name=$(basename "$skill_dir")
-    if is_excluded "$skill_name"; then
-      continue
-    fi
-
     found=1
 
     if link_one "$skill_dir" "${shared_dir}/${skill_name}"; then
@@ -189,9 +180,6 @@ link_agent() {
   for skill_dir in "$skills_dir"/eo-*; do
     [ -d "$skill_dir" ] || continue
     skill_name=$(basename "$skill_dir")
-    if is_excluded "$skill_name"; then
-      continue
-    fi
 
     if link_one "${shared_dir}/${skill_name}" "${agent_skills_dir}/${skill_name}"; then
       echo "[$agent_name] 已链接 ${skill_name} -> ${agent_skills_dir}/${skill_name}"
@@ -201,54 +189,15 @@ link_agent() {
   done
 }
 
-link_one_cli() {
-  cli_name=$1
-  bin_dir=$2
-  cli_src="$repo_root/cli/$cli_name"
-
-  if [ ! -f "$cli_src" ]; then
-    echo "[CLI] 未找到 cli/$cli_name，跳过（仓库版本过旧？）" >&2
-    return 0
-  fi
-
-  target_path="$bin_dir/$cli_name"
-
-  if [ -e "$target_path" ] || [ -L "$target_path" ]; then
-    if [ "$(readlink "$target_path" 2>/dev/null || true)" = "$cli_src" ]; then
-      echo "[CLI] $cli_name 已链接: $target_path"
-    else
-      echo "[CLI] 跳过 $cli_name，目标已存在且指向别处: $target_path"
-    fi
-  else
-    ln -s "$cli_src" "$target_path"
-    echo "[CLI] 已链接 $cli_name -> $target_path"
-  fi
-}
-
-install_cli() {
-  bin_dir=${EO_BIN_DIR:-"$HOME/.local/bin"}
-  mkdir -p "$bin_dir"
-
-  # eo-helper 日常入口；eo-board 只读看板；eo-sync 同步核 + 两个内置适配器（POSIX-only）
-  for cli_name in eo-helper eo-board eo-sync eo-sync-obsidian eo-sync-github; do
-    link_one_cli "$cli_name" "$bin_dir"
-  done
-
-  case ":$PATH:" in
-    *":$bin_dir:"*) ;;
-    *)
-      echo "提示: $bin_dir 不在 PATH 中，把下面这行加进 shell 配置（如 ~/.zshrc）后重开终端:"
-      echo "  export PATH=\"$bin_dir:\$PATH\""
-      ;;
-  esac
-}
-
 link_into_shared
 link_agent ".claude" "Claude"
 link_agent ".codex" "Codex"
 link_agent ".gemini/antigravity" "Antigravity"
 
-install_cli
+prune_dangling "$shared_dir"
+prune_dangling "$HOME/.claude/skills"
+prune_dangling "$HOME/.codex/skills"
+prune_dangling "$HOME/.gemini/antigravity/skills"
+prune_dangling "${EO_BIN_DIR:-$HOME/.local/bin}"
 
-echo "安装完成。"
-echo "提示: 日常只需记一条命令——eo-helper，选数字即达看板与同步各入口。"
+echo "安装完成。在项目里运行 /eo-init 开始（旧布局的项目会自动迁移到 eo/）。"

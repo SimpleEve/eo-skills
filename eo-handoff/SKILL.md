@@ -20,9 +20,11 @@ description: |
 
 核心区别：eo-handoff **不是总结**，是"开机指令"。读者是新会话的自己，目标是 5 分钟内回到当前节点。
 
-## 不依赖 .eo-project.json
+## 不依赖 eo/
 
-`tmp/eo/handoff/` 是工作区机制（eo 临时工件命名空间的一个域，见 [../eo-shared/conventions.md](../eo-shared/conventions.md)），任何 git 仓库都能用，不归 `eo-doc/` 体系管。即使没跑过 `/eo-project-init` 也能用本 skill。
+`tmp/eo/handoff/` 是工作区机制（临时工件命名空间的一个域，见 [../eo-shared/layout.md](../eo-shared/layout.md) §5），任何 git 仓库都能用，没跑过 `/eo-init` 也能用。
+
+**有议题文档时**：这场讨论在 `eo/topics/<slug>.md` 里有议题 → §4 不重抄议题「已定」表，写一行「已定见 eo/topics/<slug>.md」，只补议题里没有的执行口径；§5 第一步就是读该议题。
 
 ## 输入
 
@@ -33,60 +35,7 @@ description: |
 
 ## 文件骨架（6 段固定）
 
-每段没有内容就写 `_无_`，**不要省略段落**——固定结构便于下一个会话按位置取信息。
-
-```markdown
-# <topic> — 会话交接快照
-
-> <YYYY-MM-DD HH:MM> 由 /eo-handoff 生成。
-> 用途：`/clear` 后载入本文件即可从「<一句话节点描述>」继续。
-
-## 1. 当前状态
-
-- 在做什么、卡在哪个节点
-- 关键产物路径 + status（change / review 等的 frontmatter status）
-- 上下游依赖是否就绪
-
-## 2. 基线
-
-- 仓库 HEAD：`<git rev-parse --short HEAD>` on `<branch>`
-- 关键文件清单（路径 + 一句话作用），区分「已存在」「待新增」
-- 工作目录 dirty / clean 状态
-
-## 3. 下一步分叉
-
-等用户决策的点，列出候选：
-- **A) <方案>**：…（适用场景 / 取舍）
-- **B) <方案>**：…
-- **C) 待定**：还没成型的方向
-
-如果没有分叉、就一条路走到黑，写「无分叉，下一步：<动作>」。
-
-## 4. 关键口径清单 ⭐ 最重要
-
-跨 clear 必须保持一致的决策与不变量。每条带「**为什么**」一行，便于新会话判断边界情况。
-
-- [ ] <口径 1>：<内容>。为什么：<原因>
-- [ ] <口径 2>：…
-- …
-
-这一段是 handoff 的核心价值——探索过程可以丢，但收敛出来的决策不能丢。
-
-## 5. 开机动作序列
-
-clear 后新会话该做的第一组动作（有序）：
-1. 读 <文件路径>（拿到 <信息>）
-2. 跑 `<命令>` 验证 <状态>
-3. 问用户 <具体问题> 后再动手
-4. …
-
-## 6. 明确不写的
-
-主动丢弃了哪些内容，让用户最后检查一遍：
-- <丢弃 1>（理由：探索过程，已收敛到 §4）
-- <丢弃 2>（理由：与 git log / 当前代码重复）
-- …
-```
+按 [references/template.md](references/template.md) 写：§1 当前状态、§2 基线、§3 下一步分叉、§4 关键口径清单（最重要）、§5 开机动作序列、§6 明确不写的。每段没内容写 `_无_`，**不省略段落**——固定结构便于新会话按位置取信息。
 
 ## 执行步骤
 
@@ -141,28 +90,12 @@ clear 后新会话该做的第一组动作（有序）：
 | 每条口径带「为什么」 | 没有原因的口径就是规则，规则在边界情况会被滥用 |
 | §4 密度第一 | 口径太少（<5 条）多半是漏了，重新扫对话 |
 | 不复制文件内容到 handoff | 只写路径，新会话自己读；handoff 是地图不是百科 |
-| tmp/eo/ 用户管 | 默认覆盖同名文件；不自动清理历史；`tmp/eo/` 由 /eo-project-init 写入 .gitignore（未跑过 init 的仓库由项目自决） |
-| 不依赖 eo-doc/ | 工作区级机制，任何项目能用，不读 .eo-project.json |
+| tmp/eo/ 用户管 | 默认覆盖同名文件；不自动清理历史；`tmp/eo/` 由 /eo-init 写入 .gitignore（未跑过 init 的仓库由项目自决） |
+| 不依赖 eo/ | 工作区级机制，任何项目能用 |
 | 不替代 /compact | 看「定位」表格，职责互不重叠 |
-
-## 示例（最小完整版）
-
-用户："我快 clear 了，存一下 residence 拆 change 的进度。"
-
-Claude:
-1. 推断 topic = `residence`
-2. 不问加权（用户没给特殊指示）
-3. 拉 HEAD = `243ebcf` on `main`，clean
-4. 起草 6 段，§4 收敛 13 条口径（候补池存储 / 合批硬约束 / IsActive 过滤 / Proto 锁死方案 …）
-5. 写到 `tmp/eo/handoff/residence.md`
-6. 告知用户：
-   ```
-   已写 tmp/eo/handoff/residence.md（§4 关键口径 13 条）。
-   clear 后第一句话发：读 tmp/eo/handoff/residence.md，按 §5 开机动作序列执行。
-   ```
 
 ## 与其它 skill 的关系
 
 - 内置 `/compact`：续命当前会话，保留全量；本 skill 是清空当前会话前的状态导出
-- `/eo-project-record`：项目级长期记录（决策 / 经验），活在 `<project_root>/`；本 skill 是工作区临时快照，活在 `tmp/eo/`
-- 任何 eo-* 流程节点（brainstorming/change/implement/test/review/archive）都可以在中途调用本 skill 做 clear 前快照
+- `/eo-record` 与议题文档：长期记录（决策、规则、讨论结论），活在 `eo/`；本 skill 是工作区临时快照，活在 `tmp/eo/`，用完即弃
+- 任何 eo-* 流程节点（change / implement / test / review / archive / loop）都可以在中途调用本 skill 做 clear 前快照

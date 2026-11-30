@@ -1,0 +1,43 @@
+# eo-skills：系统总览
+
+> 只写现在是什么样。过程在 eo/changes/ 与 eo/topics/，理由在 eo/decisions.md。
+
+## 怎么工作
+
+eo-skills 是一套装进 agent（Claude Code / Codex / Antigravity）的 skill，没有可执行程序。两层：
+
+- **skill**（`eo-*/SKILL.md` + 各自的 `references/`）：agent 运行时按触发词加载的操作指令
+- **共享规范**（`eo-shared/`）：多个 skill 共用的口径，只写一处；skill 以 `../eo-shared/<file>` 相对路径引用，所以必须整套安装
+
+接入 eo 的项目只多一个 `eo/` 目录和一份按规范写的 AGENTS.md（目录规范见 `eo-shared/layout.md`）。
+
+```mermaid
+flowchart LR
+  init["/eo-init"] --> change["/eo-change<br/>查事实、问完决定、写 change.md"]
+  change --> impl["/eo-implement"]
+  impl --> arch["/eo-archive<br/>四问门 + 回写活文档"]
+  change -.风险信号.-> plan["/eo-review 方案审查"]
+  impl -.风险信号.-> gates["/eo-test ∥ /eo-review 代码审查"]
+  gates -.未决项.-> fix["/eo-fix 循环内修复"] -.-> gates
+  loop["/eo-loop 总控"] -.派发.-> change & impl & gates & arch
+  record["/eo-record"] --> eo[("eo/ 决策·规则·待办·议题")]
+```
+
+## skill 一览
+
+| skill | 做什么 |
+|---|---|
+| eo-init | 新建 `eo/` 骨架与 AGENTS.md；旧布局迁移；重跑刷新 |
+| eo-change | 查事实、成批问决定、写 change.md；讨论装不下时落议题 |
+| eo-implement | 按批实现、批末自验、写 implement.md |
+| eo-fix | 口喷 bug 与循环内反馈修复 |
+| eo-test | 独立测试闸门 |
+| eo-review | 方案审查与代码审查两种闸门 |
+| eo-loop | 总控：圈线段、派发到执行基底、窗口化汇报 |
+| eo-archive | 四问验收门、冻结 change、回写活文档 |
+| eo-record | 记决策、规则、待办、议题 |
+| eo-handoff | clear 前的会话交接快照 |
+
+## 现在到哪
+
+目录精简已落地（D7–D10），老项目在各自下次跑 eo-init 时迁移。下一步是议题 eo-skills-restructure 的后三个话题：白板、两层主控、观测台。

@@ -1,49 +1,43 @@
-# AGENTS.md
+# eo-skills — 给 AI agent 用的开发工作流 skill 套件
 
-本文档为 AI Agent 提供项目全局上下文。
+一套装进 Claude Code / Codex / Antigravity 的 skill：开工前把事实查清、把决定问完，实施、测试、审查各写一份文件，归档时回写活文档。没有可执行程序，交付物就是 `eo-*/` 下的 markdown。
+当前阶段：v4 目录精简与观测重做（详见 eo/docs/milestones.md）
 
-<!-- eo-project:start -->
-## EO-Project
+## 北极星
+> 切回任何一个项目，一页就能想起它怎么工作、卡在哪、要我拍什么板。
+1. 开工前问完：事实 agent 自己查，决定成批交给用户，不默默假设
+2. 文件少而短：一个项目一个 `eo/`，一个文件一个写入方，每份都有行数上限
+3. 任何 agent 都能装：只依赖 Agent Skills 约定，不依赖某个 CLI 或服务
 
-本项目已接入 eo-skills。项目管理侧（roadmap / backlog 卡片 / decisions / lessons 等）位置从 `.eo-project.json` 的 `project_root` 字段解析（同目录存在 `.eo-project.local.json` 时顶层字段覆盖，local 优先），下文记作 `<project_root>`。
+## 目录
+| 路径 | 是什么 | 什么时候读 |
+|---|---|---|
+| eo-*/ | 10 个 skill：SKILL.md + 用到时才读的 references/ | 改对应 skill 时 |
+| eo-shared/ | 多个 skill 共用的规范，只写一处 | 改口径时；skill 里引用它 |
+| install.sh / install.bat | 软链安装到 ~/.agents/skills 与各 agent 目录 | 改安装方式时 |
+| eo/ | 本仓自己的设计、决策、调研、手册、变更 | 按下表一跳直达 |
 
-- 代码侧文档：`eo-doc/`
+## 动手前先读
+| 要做的事 | 先读 |
+|---|---|
+| 了解整套 skill 怎么配合 | eo/docs/README.md |
+| 新增或修改任何 skill、eo-shared | eo/handbook/constraints/skill-writing.md |
+| 改目录规范或 change 协议 | eo-shared/layout.md、eo-shared/change-protocol.md |
+| 开 worktree 做大改动、合回 main | eo/handbook/constraints/worktree.md |
+| 提交 | eo/handbook/constraints/commit.md |
+| 查某个设计为什么这么定 | eo/decisions.md |
 
-### 项目记录入口
+## 红线（违反即停）
+- SKILL.md 只写操作指令与运行时文件引用——设计理由、决策编号、调研出处留在 eo/
+- 口径只在 eo-shared/ 写一处，skill 里引用，不复制正文
+- 大改动不在 main 工作区原地做——main 被各项目的软链实时使用
+- 不写检查 SKILL.md 措辞的测试——它把措辞锁死，妨碍精简
 
-仅当**用户明确表达**要记录时响应（不做关键词嗅探，避免误触发）：
+冲突时以此为准：eo/decisions.md 最新条 > eo/docs > eo/handbook > eo/research
 
-- 用户明确说「加个待办 / 记到 backlog / 以后做」→ 调用 `/eo-backlog` 写卡到 `<project_root>/backlog/`
-- 用户明确说「把这个决策记下来」→ 调用 `/eo-project-record` 写入 `<project_root>/decisions/`
-- 用户明确说「记一条经验 / 踩坑记录一下」→ 调用 `/eo-project-record` 写入 `<project_root>/lessons/`
-
-对话中出现疑似待办/决策/教训但用户未明说时，**至多在当前话题收尾处轻提一句**「要不要记入 backlog/decisions/lessons？」，不打断进行中的工作。
-<!-- eo-project:end -->
-
-<!-- eo-reply-contract:start -->
-## 回复契约（长任务收尾）
-
-长开发任务收尾时，用一段人话向用户汇报，四条各一句：
-
-1. **做了什么**——行为变化，不是 diff 清单
-2. **为什么这么做**——关键决策与理由，被否掉的方案一并点名
-3. **主要产出**——文件 / 功能 / 命令，用户去哪看、怎么验
-4. **遇到的问题与解法**——没有就明说「无」
-
-受众分两层：对开发者讲接口与路径，对需求方讲行为与结果。一句一事，不铺陈过程。
-<!-- eo-reply-contract:end -->
-
-<!-- eo-doc:start -->
-## eo-doc 文档体系（代码侧）
-
-代码侧文档根目录 `eo-doc/`。
-
-| 目录 | 用途 | 何时读 |
-|------|------|--------|
-| [changes/](eo-doc/changes/INDEX.md) | change 工件流（change/review/test） | 查变更进度 |
-| [agent-handbook/](eo-doc/agent-handbook/INDEX.md) | 项目操作手册（commit/注释/worktree/架构/目录/UI 规范） | 做对应操作前读对应篇；不存在则无此约束 |
-| [templates/](eo-doc/templates/) | 项目定制模板（eo-* 技能扩展点） | eo-* 技能启动时自动读取 |
-> **注释纪律（硬入口）**：编辑任何代码前，`eo-doc/agent-handbook/comments.md` 存在则必读并遵循——它约束一切代码改动，含不经 eo 流程的直改。
-
-> 项目管理侧（roadmap / decisions / lessons / 原始 PRD 与设计）见 `.eo-project.json`（同目录如有 `.eo-project.local.json` 则字段覆盖，local 优先）的 `project_root` 字段。
-<!-- eo-doc:end -->
+<!-- eo:start -->
+## 工作流
+- 新需求或改功能用 /eo-change，串起来跑用 /eo-loop，修 bug 用 /eo-fix
+- 你说「记下来」时用 /eo-record：决策写 eo/decisions.md，规则写 eo/handbook/constraints/，待办写 eo/backlog.md
+- 长任务收尾按四条汇报：做了什么 / 为什么 / 产出在哪 / 遇到的问题
+<!-- eo:end -->
