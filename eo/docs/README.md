@@ -37,7 +37,8 @@ flowchart LR
 | eo-archive | 四问验收门、冻结 change、回写活文档 |
 | eo-record | 记决策、规则、待办、议题 |
 | eo-handoff | clear 前的会话交接快照 |
+| eo-whiteboard | 模块白板：画（HTML，按图播放）、看（现算现在到哪）、考（闭卷答辩） |
 
 ## 现在到哪
 
-目录精简已落地（D7–D10），老项目在各自下次跑 eo-init 时迁移。下一步是议题 eo-skills-restructure 的后三个话题：白板、两层主控、观测台。
+目录精简已落地（D7–D10），老项目在各自下次跑 eo-init 时迁移；通用约束库已建（D11）；白板 eo-whiteboard 已落地，sub2api 的 ClinePass 号池是第一页。下一步是议题 eo-skills-restructure 的后两个话题：两层主控、观测台。

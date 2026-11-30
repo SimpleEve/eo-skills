@@ -13,12 +13,13 @@
 │  ├─ docs/             What：系统现在长什么样
 │  │  ├─ README.md      总览
 │  │  ├─ milestones.md  路线图与各阶段出口门
-│  │  └─ modules/       一个模块一篇
+│  │  └─ modules/       一个模块一篇（格式见 §6）
 │  ├─ decisions.md      Why：D 条决策日志
 │  ├─ backlog.md        待办，一行一条
 │  ├─ topics/           议题：跨会话的讨论记录（格式见 topic.md）
 │  ├─ research/         调研快照（格式见 research.md）
 │  ├─ prototype/        原型与对比稿
+│  ├─ whiteboard/       模块白板：<模块>.html + _engine/（eo-whiteboard 生成）
 │  ├─ handbook/         How：给 agent 的操作手册
 │  │  ├─ INDEX.md       篇目总表
 │  │  ├─ constraints/   本项目的硬约束与参数（格式见 constraints.md；跨项目通用的在 eo-shared/constraints/，只引用）
@@ -40,6 +41,7 @@
 | eo/topics/ | eo-change（讨论装不进一个 change 时）、eo-record | 每篇 150 行 |
 | eo/research/ | 任何调研产出方 | 不限，写完不改 |
 | eo/prototype/ | 任何出原型的场景 | 不限 |
+| eo/whiteboard/ | eo-whiteboard，只在用户要求时 | 一页 ≤12 部分 |
 | eo/handbook/INDEX.md | eo-init、eo-record | 35 行 |
 | eo/handbook/constraints/ | eo-init 生成、eo-record 沉淀 | 每篇 120 行 |
 | eo/changes/ | 见 change-protocol.md | 见该文 |
@@ -64,3 +66,15 @@ tmp/eo/
 ```
 
 一切可丢弃：任何 skill 不得把 tmp/eo/ 当信源；有长期价值的结论当场写到正式位置。`tmp/eo/` 由 eo-init 写入 `.gitignore`，`rm -rf tmp/eo` 即全量清理。
+
+## 6. 模块篇：eo/docs/modules/<模块>.md
+
+给 agent 读的事实，也是白板与答辩的依据。固定四节，末尾一张答辩记录表：
+
+- **怎么工作**：关键组件、数据存哪、一条主路径（可附 mermaid）
+- **为什么这样**：选了什么、没选什么、理由与出处（change 编号 / D 条）
+- **取舍**：得到什么、付出什么
+- **会在哪里坏**：触发条件 → 后果 → 谁兜住（没兜住就写没兜住）
+- **答辩记录**：`| 日期 | 范围 | 讲对 | 漏掉 | 讲错 → 已弄懂 |`，由 eo-whiteboard 追加
+
+只写现在是什么样；数值以代码默认值为准，线上改过的注明出处。不写 IP、主机名、账号、密钥。

@@ -26,6 +26,7 @@ description: |
 5. **交付汇报与确认提问同条发出**：
    - 回复契约四条（[../eo-shared/reply-contract.md](../eo-shared/reply-contract.md)），「主要产出」引用已有证据：implement.md 的入口与自验、test.md 结论、`shots/` 截图、acceptance.md——引用不重建
    - 列出第四层将要回写的内容（哪几行进 backlog、哪篇 docs 要改、milestones 勾哪项）
+   - 命中风险信号或新建了模块 → 加问一句「考一次？约 10 分钟」（按 /eo-whiteboard「考」进行），用户一个词就跳过；改到的模块已有白板 → 提一行「白板落后，要更新说一声」，不自动画
    - 然后才是确认提问；还有未勾人工项 → 提议「带我验收」逐项走
 
 ## 第二层：工作区结算
@@ -44,7 +45,7 @@ description: |
 按第一层播报过、用户确认过的清单执行，没有的项跳过：
 
 1. **backlog**：implement.md / test.md / review.md 非阻塞观察里去向为「记入 eo/backlog.md」的，加上 §2 不通过的非阻塞项，各追加一行（日期 + 一句话 + 来源 `#NN`）
-2. **eo/docs/**：本 change 改变了某模块「现在怎么工作」→ 更新 `eo/docs/modules/<模块>.md` 对应段；新模块就新建一篇并在 `eo/docs/README.md` 挂一行。只写现状，不写过程
+2. **eo/docs/**：本 change 改变了某模块「现在怎么工作」→ 更新 `eo/docs/modules/<模块>.md` 对应节（四节格式见 [../eo-shared/layout.md](../eo-shared/layout.md) §6）；新模块就新建一篇并在 `eo/docs/README.md` 挂一行。只写现状，不写过程
 3. **milestones**：change 属于某个阶段 → 勾 `eo/docs/milestones.md` 对应出口项；阶段全部完成 → 更新 AGENTS.md「当前阶段」行
 4. **议题**：change 来自某个议题 → 在议题「产出」节标记完成；议题的 change 全部归档 → `status: settled`
 5. **值得沉淀的规则或决策**：踩过的坑能写成「下次做 X 要 Y」、或定下的取舍满足进 decisions.md 的三条件（见 [../eo-shared/topic.md](../eo-shared/topic.md) §3）→ 提议 /eo-record，用户点头才写
