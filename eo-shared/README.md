@@ -9,6 +9,7 @@
 | [change-protocol.md](change-protocol.md) | change 目录里的文件、唯一写入方、谁读什么、brief、报告公共格式 |
 | [questioning.md](questioning.md) | 提问纪律：事实自己查、成批问前沿、必问的两类 |
 | [granularity.md](granularity.md) | 粒度硬指标、trivial 判据、拆分、风险信号与闸门、并行 |
+| [merge-queue.md](merge-queue.md) | 多条线排队合回 main：入队、合前检查、快进、main 变红 |
 | [ac-spec.md](ac-spec.md) | 验收清单（AC）怎么写、怎么勾、起环境的纪律 |
 | [acceptance.md](acceptance.md) | 人工验收单：模板、勾选规则、失效重置、引导走查 |
 | [constraints.md](constraints.md) | 硬约束篇目怎么写、教训怎么变成约束、怎么消费、什么进通用库 |

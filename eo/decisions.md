@@ -49,3 +49,8 @@
 - 定了什么：跨项目复用的规则放 eo-skills 仓库 `eo-shared/constraints/`，skill 与 AGENTS.md 运行时读，eo-init 不再把模板复制进项目；项目篇只写本项目的参数、实例与特有规则。准入标准是「换到同类的另一个项目照做也不会错」，只去掉项目名不算；不分类别的按工具或主题命名（docker、comments），只在某类项目成立的加类别前缀（game-、web-、gateway-）
 - 为什么：复制进项目的模板改了之后旧项目拿不到，各份慢慢不一样；放个人目录两台机器难同步，放全局 CLAUDE.md 只有 Claude 能读且每轮占上下文。准入从宽会把只在原项目成立的做法推给别的项目
 - 来源：议题 eo-skills-restructure T22–T25
+
+## D12 两层主控做成 eo-loop 的上一层，合入排队写进 eo-shared（2026-11-30）
+- 定了什么：多件互不依赖的工作同时推进时，喊 /eo-loop 的会话当上层主控，拆成「线」，每条线开一个顶层会话跑普通 eo-loop；开线前 change 先问完并提交，同时 ≤3 条线；合入时线主控在自己 worktree 里 `git merge main` 并当场解冲突，上层主控只做 `--ff-only`；main 上也失败的测试列出不拦。规则在 `eo-loop/references/lines.md` 与 `eo-shared/merge-queue.md`，开会话的方式是可插拔基底（t3-delegate、orca-orchestration、manual）
+- 为什么：子 agent 不能再派子 agent，一条线要从 change 跑到 archive，只能是独立会话；单开 skill 会和 eo-loop 抢触发说法。历史上冲突全由合并的一方当场解，「派回引入方」0 次；合入的主要成本是重跑，不是冲突
+- 来源：议题 eo-skills-restructure T30–T36；原型 `eo/prototype/2026-11-30-two-layer/`

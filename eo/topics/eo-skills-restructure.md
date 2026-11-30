@@ -80,7 +80,7 @@ updated: 2026-11-30
 ## 待定
 
 后续话题：
-- ③ 两层主控与合入队列
+- ③ 两层主控：规则已落地，等真实项目两条线试跑（T36）
 - ④ 观测台
 
 ## 查到的事实
@@ -97,4 +97,5 @@ updated: 2026-11-30
 - 决策：D7（eo/ 单目录）、D8（删 board / sync）、D9（10 个 skill）、D10（成批提问），见 eo/decisions.md
 - 决策：D11（通用约束库）
 - 白板：`eo-whiteboard`（画 / 看 / 考，assets 引擎 + scripts/check.py）；第一页 sub2api `eo/whiteboard/clinepass-pool.html`
+- 两层主控：D12；`eo-loop/references/lines.md`、`eo-shared/merge-queue.md`、基底 `t3-delegate.md` / `manual.md`，orca 基底补开线；granularity §6 去掉「冲突派回引入方」
 - 落地：eo-skills main `0e0779e`；试点：sub2api 迁移完成（`fe0c5f714`，两个读生产手册的集成测试改路径后实跑通过）；通用约束库首批 7 篇，sub2api 调度篇拆成项目参数 + 引用

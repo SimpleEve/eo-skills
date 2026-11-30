@@ -1,7 +1,8 @@
 ---
 substrate: orca-orchestration
 适用: 节点要跨 agent 运行（执行者与总控不是同一 agent/模型栈），且需要总控监督
-updated: 2026-07-28
+开会话: 是
+updated: 2026-11-30
 ---
 
 ## 探测
@@ -23,6 +24,13 @@ updated: 2026-07-28
 4. `orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 60000` 就绪后 `orca orchestration dispatch --task <id> --to <handle> --from $COORD --inject`
 5. **轮次复用**：`worker_done` 后 worker 停在 agent 提示符，正好接下一轮——同一 change 内的同角色新任务 `task-create` 后 `dispatch --to <同一 handle> --inject` 续用同一终端，不重建；收敛组切换到下一 change 时按 SKILL.md 复用纪律一律重建终端重派。模型/effort 是启动参数，复用即锁定该组合；要换模型才重建终端（handle 报 stale 时 `terminal list` 重解析后仍按原终端续用）
 6. **并行组 worker**（同层批 / 并行收敛组，SKILL.md ③）：一 worker 一独立 Orca child worktree 起终端，**不得共用 active 工作区**；合流 checkpoint 按 granularity §6 指派其一执行合并
+
+## 开线
+
+- 每条线一个独立 Orca child worktree，按「派发」第 3–4 步在其中起终端；`task-create` 的 spec 就是 lines.md ② 的启动语，附 worker_done 上报命令，用于报「可合入」
+- 线是长任务（几小时），不按节点 worker 的时长判断它卡住；探活照「等待与观测」
+- 线要用户拍板时，用户在该线终端里答
+- 「轮到你」「main 已前进」用 orchestration 的 send 发到该线终端，收发都显式带身份（「派发」第 1 步）
 
 ## 等待与观测
 

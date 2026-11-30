@@ -33,7 +33,7 @@ flowchart LR
 | eo-fix | 口喷 bug 与循环内反馈修复 |
 | eo-test | 独立测试闸门 |
 | eo-review | 方案审查与代码审查两种闸门 |
-| eo-loop | 总控：圈线段、派发到执行基底、窗口化汇报 |
+| eo-loop | 总控：圈线段、派发到执行基底、窗口化汇报；多件互不依赖的工作同时推进时当上层主控，每条线开一个会话、排队合回 main |
 | eo-archive | 四问验收门、冻结 change、回写活文档 |
 | eo-record | 记决策、规则、待办、议题 |
 | eo-handoff | clear 前的会话交接快照 |
@@ -41,4 +41,4 @@ flowchart LR
 
 ## 现在到哪
 
-目录精简已落地（D7–D10），老项目在各自下次跑 eo-init 时迁移；通用约束库已建（D11）；白板 eo-whiteboard 已落地，sub2api 的 ClinePass 号池是第一页。下一步是议题 eo-skills-restructure 的后两个话题：两层主控、观测台。
+目录精简已落地（D7–D10），老项目在各自下次跑 eo-init 时迁移；通用约束库已建（D11）；白板 eo-whiteboard 已落地，sub2api 的 ClinePass 号池是第一页。两层主控的规则已落地（D12），等一个真实项目用两条线试跑。下一步是话题④观测台。
