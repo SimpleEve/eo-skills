@@ -14,7 +14,7 @@ description: |
 | 用户在说 | 类型 | 写到 |
 |---|---|---|
 | 「当时为什么这么定」的取舍 | 决策 | `eo/decisions.md` |
-| 「以后做 X 必须 / 禁止 Y」，或一个能写成这种话的坑 | 规则 | `eo/handbook/constraints/<领域>.md` |
+| 「以后做 X 必须 / 禁止 Y」，或一个能写成这种话的坑 | 规则 | `eo/handbook/constraints/<领域>.md`；换到同类项目也成立的部分进通用库 `eo-shared/constraints/` |
 | 「以后再做 / 记个待办」 | 待办 | `eo/backlog.md` |
 | 「这条不做了 / 已经做了」 | 删待办 | `eo/backlog.md` 删行 |
 | 「把这次讨论记下来」，讨论还没收口 | 议题 | `eo/topics/<slug>.md` |
@@ -32,10 +32,11 @@ description: |
 
 ## 3. 规则
 
-1. 找触发面对应的那篇约束（按 `eo/handbook/INDEX.md`）；没有就新建，格式见 [../eo-shared/constraints.md](../eo-shared/constraints.md) §2
-2. 写成一行：`- <要求或禁令>——<一句原因>（来源：D7 / 日期 + 事故一句 / 用户要求）`；与已有规则冲突 → 直接改那一条，写明新来源
-3. 新建篇目时：`eo/handbook/INDEX.md` 加一行，AGENTS.md「动手前先读」表加一行
-4. 能用脚本检查的 → 提议补进 `scripts/` 门禁并写进该篇「门禁」节
+1. **先判通用**：按 [../eo-shared/constraints.md](../eo-shared/constraints.md) §4 问「下一个同类项目照这条做，会不会错」——只去掉项目名还成立不算数。不会错 → 通用做法写进通用库（选已有篇，或按命名规则新建；新类别的前缀先问用户），本项目的配置名、数值、实例写项目篇并引用通用篇；会错或说不准 → 只写项目篇。拿不准就把拆分方案给用户确认
+2. 项目篇：找触发面对应的那篇（按 `eo/handbook/INDEX.md`）；没有就新建，格式见 constraints.md §2
+3. 写成一行：`- <要求或禁令>——<一句原因>（来源：D7 / 日期 + 事故一句 / 用户要求）`；与已有规则冲突 → 直接改那一条，写明新来源
+4. 新建篇目时：`eo/handbook/INDEX.md` 加一行，AGENTS.md「动手前先读」表加一行
+5. 能用脚本检查的 → 提议补进 `scripts/` 门禁并写进该篇「门禁」节
 
 ## 4. 待办
 
@@ -50,7 +51,7 @@ description: |
 ## 6. 收尾
 
 1. 核对：AGENTS.md ≤80 行、`eo/handbook/INDEX.md` ≤35 行、改过的约束篇 ≤120 行；`eo/` 下改过的文件相对链接无断链
-2. 提交：`doc: <一句话>`（见 [../eo-shared/conventions.md](../eo-shared/conventions.md) §2），与当前进行中的 change 提交分开
+2. 提交：`doc: <一句话>`（见 [../eo-shared/conventions.md](../eo-shared/conventions.md) §2），与当前进行中的 change 提交分开；写了通用库的，按 constraints.md §4 在 eo-skills 仓库另提交一次
 3. 输出：写到哪个文件、哪一条、一句摘要；同步改了哪些地方
 
 ## 约束

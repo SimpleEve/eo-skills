@@ -21,7 +21,7 @@
 │  ├─ prototype/        原型与对比稿
 │  ├─ handbook/         How：给 agent 的操作手册
 │  │  ├─ INDEX.md       篇目总表
-│  │  ├─ constraints/   硬约束（格式见 constraints.md）
+│  │  ├─ constraints/   本项目的硬约束与参数（格式见 constraints.md；跨项目通用的在 eo-shared/constraints/，只引用）
 │  │  └─ deploy/        环境、构建、部署、运维
 │  └─ changes/          INDEX.md + <NN>-<slug>/（协议见 change-protocol.md）
 └─ tmp/eo/              可丢弃工件，不进 git

@@ -17,13 +17,13 @@
 | `.eo-project.json`、`.eo-project.local.json` | — | 读完删除 |
 | 管理侧 `roadmap.md` + `phases/*.md` | `eo/docs/milestones.md` | 合成「终态 + 一个阶段一节」，保留验收画面与出口项，阶段内任务清单不搬 |
 | 管理侧 `decisions/*.md` + INDEX | `eo/decisions.md` | 按日期压成 D 条（格式见 eo-record/references/decision-format.md）；已被取代的标「推翻」 |
-| 管理侧 `lessons/*.md` + INDEX | `eo/handbook/constraints/<领域>.md` | 「规则」节改写成规则行，带来源日期；写不成规则的列给用户决定留不留 |
+| 管理侧 `lessons/*.md` + INDEX | `eo/handbook/constraints/<领域>.md` | 「规则」节改写成规则行，带来源日期；写不成规则的列给用户决定留不留；换到同类项目也成立的部分按 `../../eo-shared/constraints.md` §4 列给用户，确认后提炼进通用库，项目篇只留参数与实例 |
 | 管理侧 `backlog/*.md`（`archive/` 除外） | `eo/backlog.md` | 一张卡一行：日期 + 标题 + 来源；`archive/` 丢弃 |
 | 管理侧 `brainstorm/*.md` | `eo/topics/<slug>.md` | 原样搬，frontmatter 补 `status: settled` |
 | 管理侧 `research/`、`design/`、`docs/` | `eo/research/`、`eo/docs/` | 搬；外部原始资料进 research，自有设计进 docs |
 | 管理侧 `board/`（看板卡） | — | 删除（派生数据） |
 | `eo-doc/changes/` | `eo/changes/` | `git mv` 原样搬；只有活跃 change 里提到的旧路径要改 |
-| `eo-doc/agent-handbook/*.md` | `eo/handbook/constraints/` | `git mv`；`INDEX.md` 按新格式重写到 `eo/handbook/INDEX.md`；`directory.md` 并进 AGENTS.md「目录」段；`architecture.md` 并进 `eo/docs/README.md`；部署、服务器、运维类进 `eo/handbook/deploy/` |
+| `eo-doc/agent-handbook/*.md` | `eo/handbook/constraints/` | `git mv`；`INDEX.md` 按新格式重写到 `eo/handbook/INDEX.md`；`directory.md` 并进 AGENTS.md「目录」段；`architecture.md` 并进 `eo/docs/README.md`；部署、服务器、运维类进 `eo/handbook/deploy/`；和通用库内容相同的（当年 init 复制的 comments / commit / worktree 等）改成在 INDEX「通用约束」节引用，列给用户确认后删项目副本 |
 | `eo-doc/state/`、`eo-doc/dev/` | `eo/docs/modules/` | `git mv` |
 | `eo-doc/research/` | `eo/research/` | `git mv` |
 | `eo-doc/templates/` | 对应约束篇 | 内容并进去后删除 |

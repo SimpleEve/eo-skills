@@ -25,7 +25,7 @@ change 是**过程工件**：起草期承载澄清与拆解，实施期承载进
 2. `eo/changes/INDEX.md` 最近几条（避免重复或冲突）；`eo/backlog.md` 里相关的条目（开单后从 backlog 删掉这几行，在 §1 注明来源）
 3. `eo/decisions.md` 里相关的 D 条；`eo/docs/` 相关模块篇
 4. 按 AGENTS.md「动手前先读」表读命中的约束篇目（规则见 [../eo-shared/constraints.md](../eo-shared/constraints.md) §3）
-5. 涉及 UI：读 DESIGN.md 与 `eo/handbook/constraints/ui.md`，盘点这次需要的原子组件与变体哪些已有、哪些要新建
+5. 涉及 UI：读 DESIGN.md 与 AGENTS.md 表里 UI 那一行的约束（项目篇 + 通用篇），盘点这次需要的原子组件与变体哪些已有、哪些要新建
 6. 涉及外部世界：先查 `eo/research/`
 
 ## 第三步：澄清（问到前沿为空）

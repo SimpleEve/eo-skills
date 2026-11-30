@@ -1,6 +1,6 @@
-# 硬约束：怎么写、什么时候读（单一来源）
+# 硬约束：怎么写、什么时候读、什么进通用库（单一来源）
 
-> 生产：eo-init（初始篇目）、eo-record（沉淀新规则）。消费：eo-change / eo-implement / eo-fix / eo-test / eo-review 动手前。位置：`eo/handbook/constraints/<领域>.md`。
+> 生产：eo-init（初始篇目）、eo-record（沉淀新规则）。消费：eo-change / eo-implement / eo-fix / eo-test / eo-review 动手前。两个位置：项目自己的 `eo/handbook/constraints/<领域>.md`；跨项目复用的通用库 `eo-shared/constraints/`（目录见 [constraints/INDEX.md](constraints/INDEX.md)）。
 
 ## 1. 什么进约束
 
@@ -27,19 +27,20 @@
 ```
 
 - 按触发面拆薄：一个领域一篇，40–80 行为宜，硬上限 120 行
-- 新建篇目时同步：`eo/handbook/INDEX.md` 加一行（篇目 / 管什么 / 何时读），AGENTS.md「动手前先读」表加一行（一跳直达，不让 agent 先读 INDEX 再跳）
+- **通用库的篇目**：「何时读」前加「**适用**：<哪类项目>」，并多一节「## 项目篇要补的参数」，列出项目篇该写的路径、配置名、数值、命令
+- **项目篇引用通用篇**：开头写「通用规则见 通用：<篇名>；本篇只写本项目的参数、例子与特有规则」，不复制通用篇正文
+- 新建篇目时同步：`eo/handbook/INDEX.md` 加一行，AGENTS.md「动手前先读」表加一行（一跳直达，不让 agent 先读 INDEX 再跳）
 - 规则被推翻：直接改那一条并写明新来源，历史交给 git
-- **红线要有门禁**：写在文档里的规则只是建议，真正不可妥协的（架构依赖、许可证、视觉 token）要配 `scripts/` 下的检查脚本，在 test / review / CI 里执行
+- **红线要有门禁**：真正不可妥协的（架构依赖、许可证、视觉 token）要配 `scripts/` 下的检查脚本，在 test / review / CI 里执行
 
 ## 3. 消费
 
-动手前按 AGENTS.md「动手前先读」表找到本次改动命中的篇目直接读（最多 3 篇）；表里没有再查 `eo/handbook/INDEX.md` 的「何时读」列。命中的规则带进产出：change.md §3 列出必读约束，review 按它判 P1（见 eo-review 分级）。
+动手前按 AGENTS.md「动手前先读」表读本次改动命中的篇目（最多 3 个领域）：项目篇直接读；写着「通用：<篇名>」的读 `~/.agents/skills/eo-shared/constraints/<篇名>.md`（skill 内用 `../eo-shared/constraints/<篇名>.md`）。表里没有再查 `eo/handbook/INDEX.md`（项目篇与「通用约束」节）。项目篇与通用篇冲突时以项目篇为准。命中的规则带进产出：change.md §3 列出必读约束，review 按它判 P1。
 
-## 4. 通用篇目（eo-init 按项目情况生成）
+## 4. 通用库：准入、命名、写入
 
-| 篇目 | 什么项目有 |
-|---|---|
-| `comments.md` 注释纪律 | 全部 |
-| `commit.md` 提交前缀与粒度 | 全部 |
-| `worktree.md` 多 worktree 并行 | 用 worktree 并行的项目 |
-| `ui.md` Token 与组件分层 | 有前端的项目（模板见 eo-init/templates/constraints/ui.md） |
+- **准入**：换到同类的另一个项目照做也不会错，才进通用库。只去掉项目名、路径、数值还不够——要问「下一个同类项目照这条做，会不会错」；会错或说不准的留在项目篇
+- **命名**：不分项目类型都成立的，按工具或主题命名（`docker.md`、`comments.md`、`prod-debugging.md`）；只在某类项目成立的，加类别前缀（`game-ui.md`、`game-play.md`、`web-ui.md`、`gateway-quota.md`）。新类别第一次出现时，前缀先跟用户确认
+- **拆分**：一条经验里，通用的做法进通用库，本项目的配置名、数值、事故实例留在项目篇
+- **写入**：只由 eo-record 执行。先解析 `~/.agents/skills/eo-shared` 的真实路径，必须落在 eo-skills 的 git 仓库里（装成拷贝的写了会被下次安装覆盖 → 停下告诉用户）；写完同步 [constraints/INDEX.md](constraints/INDEX.md)，在 eo-skills 仓库单独提交 `doc:`，不和项目的提交混在一起
+- **引用**：项目在 `eo/handbook/INDEX.md`「通用约束」节登记用到的篇目；常用的在 AGENTS.md「动手前先读」对应行写「通用：<篇名>」

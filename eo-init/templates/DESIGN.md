@@ -1,6 +1,6 @@
 # DESIGN.md — <项目名> 设计系统
 
-> 本文件只放 design token 与它们的理由：任何视觉 / UI 决策前先读它；偏离需用户批准并记入 Decisions Log（只追加）。组件怎么分层见 eo/handbook/constraints/ui.md。
+> 本文件只放 design token 与它们的理由：任何视觉 / UI 决策前先读它；偏离需用户批准并记入 Decisions Log（只追加）。组件怎么分层见 AGENTS.md「动手前先读」表里 UI 那一行。
 
 ## Product Context
 - 产品：<一句话> ｜ 用户：<谁> ｜ 类型：<Web 应用 / 工具站 / 营销页…>

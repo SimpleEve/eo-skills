@@ -9,7 +9,7 @@ eo-skills 是一套装进 agent（Claude Code / Codex / Antigravity）的 skill�
 - **skill**（`eo-*/SKILL.md` + 各自的 `references/`）：agent 运行时按触发词加载的操作指令
 - **共享规范**（`eo-shared/`）：多个 skill 共用的口径，只写一处；skill 以 `../eo-shared/<file>` 相对路径引用，所以必须整套安装
 
-接入 eo 的项目只多一个 `eo/` 目录和一份按规范写的 AGENTS.md（目录规范见 `eo-shared/layout.md`）。
+接入 eo 的项目只多一个 `eo/` 目录和一份按规范写的 AGENTS.md（目录规范见 `eo-shared/layout.md`）。跨项目复用的规则在通用约束库 `eo-shared/constraints/`，项目只引用、写自己的参数。
 
 ```mermaid
 flowchart LR

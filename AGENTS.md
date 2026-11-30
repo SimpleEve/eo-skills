@@ -21,10 +21,10 @@
 | 要做的事 | 先读 |
 |---|---|
 | 了解整套 skill 怎么配合 | eo/docs/README.md |
-| 新增或修改任何 skill、eo-shared | eo/handbook/constraints/skill-writing.md |
+| 新增或修改任何 skill、eo-shared、通用约束库 | eo/handbook/constraints/skill-writing.md |
 | 改目录规范或 change 协议 | eo-shared/layout.md、eo-shared/change-protocol.md |
-| 开 worktree 做大改动、合回 main | eo/handbook/constraints/worktree.md |
-| 提交 | eo/handbook/constraints/commit.md |
+| 开 worktree 做大改动、合回 main | eo/handbook/constraints/worktree.md；通用：worktree |
+| 编辑代码 / 提交 | 通用：comments、commit |
 | 查某个设计为什么这么定 | eo/decisions.md |
 
 ## 红线（违反即停）
@@ -38,6 +38,7 @@
 <!-- eo:start -->
 ## 工作流
 - 新需求或改功能用 /eo-change，串起来跑用 /eo-loop，修 bug 用 /eo-fix
-- 你说「记下来」时用 /eo-record：决策写 eo/decisions.md，规则写 eo/handbook/constraints/，待办写 eo/backlog.md
+- 你说「记下来」时用 /eo-record：决策写 eo/decisions.md，规则写 eo/handbook/constraints/（换到同类项目也成立的进通用库），待办写 eo/backlog.md
+- 表里写「通用：x」的，读 ~/.agents/skills/eo-shared/constraints/x.md；本项目用到哪些见 eo/handbook/INDEX.md
 - 长任务收尾按四条汇报：做了什么 / 为什么 / 产出在哪 / 遇到的问题
 <!-- eo:end -->

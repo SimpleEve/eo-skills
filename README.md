@@ -75,6 +75,10 @@ cd ~/code/eo-skills && sh install.sh
 
 完整规范见 [eo-shared/layout.md](eo-shared/layout.md)。
 
+## 通用约束库
+
+换到同类的另一个项目照做也不会错的规则，集中放在 [eo-shared/constraints/](eo-shared/constraints/INDEX.md)：不分项目类型的按工具或主题命名（如 `comments.md`、`prod-debugging.md`），只在某类项目成立的加类别前缀（如 `web-ui.md`、`gateway-quota.md`，以后的 `game-ui.md`）。项目不复制正文，在 `eo/handbook/INDEX.md` 登记用到哪几篇，自己的路径、配置名、数值写在项目篇里。用 `/eo-record` 记规则时会先判断能不能进库。
+
 ## 流程
 
 ```mermaid

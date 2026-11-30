@@ -11,11 +11,12 @@
 | [granularity.md](granularity.md) | 粒度硬指标、trivial 判据、拆分、风险信号与闸门、并行 |
 | [ac-spec.md](ac-spec.md) | 验收清单（AC）怎么写、怎么勾、起环境的纪律 |
 | [acceptance.md](acceptance.md) | 人工验收单：模板、勾选规则、失效重置、引导走查 |
-| [constraints.md](constraints.md) | 硬约束篇目怎么写、教训怎么变成约束、怎么消费 |
+| [constraints.md](constraints.md) | 硬约束篇目怎么写、教训怎么变成约束、怎么消费、什么进通用库 |
+| [constraints/](constraints/INDEX.md) | 通用约束库：换到同类项目也成立的规则（不是规范，是被项目引用的约束篇；每篇按约束格式 ≤120 行） |
 | [topic.md](topic.md) | 议题文档：何时建、格式、进 decisions.md 的门槛 |
 | [research.md](research.md) | 调研沉淀的格式、INDEX 与消费规则 |
 | [reply-contract.md](reply-contract.md) | 长任务收尾汇报四条 |
 | [goal-contract.md](goal-contract.md) | 目标契约七维、证明分层、Unknown 权限（eo-loop 执行守卫用） |
 | [jev-gate.md](jev-gate.md) | jev 独立复判：风险信号复判、卡点根因预判 |
 
-**维护规则**：口径只改这里，不在任何 skill 内复制正文。每篇不超过 80 行，超了先压缩。
+**维护规则**：口径只改这里，不在任何 skill 内复制正文。规范每篇不超过 80 行，超了先压缩。

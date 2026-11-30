@@ -44,3 +44,8 @@
 - 定了什么：事实自己查；一轮问完前置已定的那层问题，≤6 题，每题带推荐答案；问完复述、确认后才写 change.md
 - 为什么：逐题挤牙膏拖长会话，用户成批作答更快；做法借自 grilling
 - 来源：议题 eo-skills-restructure T11
+
+## D11 通用约束集中在 eo-skills 的 eo-shared/constraints/，项目只引用（2026-11-30）
+- 定了什么：跨项目复用的规则放 eo-skills 仓库 `eo-shared/constraints/`，skill 与 AGENTS.md 运行时读，eo-init 不再把模板复制进项目；项目篇只写本项目的参数、实例与特有规则。准入标准是「换到同类的另一个项目照做也不会错」，只去掉项目名不算；不分类别的按工具或主题命名（docker、comments），只在某类项目成立的加类别前缀（game-、web-、gateway-）
+- 为什么：复制进项目的模板改了之后旧项目拿不到，各份慢慢不一样；放个人目录两台机器难同步，放全局 CLAUDE.md 只有 Claude 能读且每轮占上下文。准入从宽会把只在原项目成立的做法推给别的项目
+- 来源：议题 eo-skills-restructure T22–T25

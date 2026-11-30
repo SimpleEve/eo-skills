@@ -19,7 +19,7 @@ description: |
 ## 第二步：摸底（静默）
 
 1. git 是否已初始化；技术栈（`package.json`、`pyproject.toml`、`go.mod`、`Cargo.toml`……）
-2. **有没有前端**：前端框架依赖、`*.tsx` / `*.vue` / `*.svelte`、页面目录；有则记下组件目录与样式方案
+2. **项目类别**：有没有 web 前端（前端框架依赖、`*.tsx` / `*.vue` / `*.svelte`、页面目录；有则记下组件目录与样式方案）；是不是游戏（引擎工程、场景与资源目录）、API 网关 / 号池、有没有线上服务、用不用 Docker——用来对照通用库 [../eo-shared/constraints/INDEX.md](../eo-shared/constraints/INDEX.md) 的「适用」列
 3. 已有文档：README、`docs/`、AGENTS.md、CLAUDE.md、DESIGN.md、lint / commit 配置
 4. `git log` 归纳提交习惯；是否 fork（有 upstream remote → `eo/` 之外的目录一律不动）
 
@@ -29,14 +29,14 @@ description: |
 
 1. **定位与北极星**：给出从 README / 用户描述起草的一句话定位、北极星一句话 + 2–4 条支柱，请用户改
 2. **当前阶段**；要不要现在拆路线图（要 → 按 [references/roadmap-breakdown.md](references/roadmap-breakdown.md) 拆，写 `eo/docs/milestones.md`）
-3. **约束篇目**：按 [references/handbook-templates.md](references/handbook-templates.md) 匹配预设，列出拟生成的篇目（通用：comments、commit；用 worktree 并行加 worktree；**有前端必加 ui**），以及从摸底里看出的项目特有红线
-4. **有前端时**：DESIGN.md 现在建骨架还是以后再定（已有则保留）；ui.md 里的组件目录与预览页路径用摸底结果预填
+3. **约束篇目**：按通用库 INDEX 的「适用」列列出要引用的通用篇（全部项目至少 comments、commit；**web 前端必引 web-ui**，游戏引对应的 `game-*`），哪些通用篇需要本项目参数篇（照通用篇「项目篇要补的参数」，用摸底结果预填），以及从摸底里看出的项目特有红线。通用库里还没有的类别（如第一个游戏项目没有 `game-ui`）→ 先只写项目篇
+4. **有前端时**：DESIGN.md 现在建骨架还是以后再定（已有则保留）
 5. 是否启用 codegraph（启用 → 仓库根 `codegraph init`，并在 worktree 篇写明每个 worktree 各自建索引）
 
 确认后落盘：
 
 - `eo/changes/INDEX.md`、`eo/handbook/INDEX.md`（照 `templates/changes-INDEX.md`、`templates/handbook-INDEX.md`）
-- `eo/handbook/constraints/<篇>.md`：预设为底，摸底实证覆盖冲突项，找不到依据的写「待补」
+- `eo/handbook/INDEX.md`「通用约束」节登记引用的通用篇（不复制正文）；需要参数的写项目篇 `eo/handbook/constraints/<篇>.md`（照 `templates/constraint.md`），找不到依据的写「待补」；项目特有红线写进对应项目篇
 - `eo/docs/README.md`（用户给了足够信息时，照 `templates/docs-README.md`）、`eo/docs/milestones.md`（拆了路线时，照 `templates/milestones.md`）
 - AGENTS.md：照 `templates/AGENTS.md` 与 agents-spec.md；已有 AGENTS.md 按 agents-spec.md「改写存量」处理，改写稿给用户确认后才替换
 - CLAUDE.md：一行 `@AGENTS.md`（已有内容按 agents-spec.md 处理）
@@ -48,7 +48,7 @@ description: |
 
 - `wc -l`：AGENTS.md ≤80、`eo/handbook/INDEX.md` ≤35、每篇约束 ≤120
 - AGENTS.md 与 INDEX 表格里的路径全部存在；`eo/` 下相对链接无断链
-- 有前端却没有 ui.md → 视为未完成，回第三步补
+- web 前端项目没有引用 web-ui 或缺 UI 参数篇 → 视为未完成，回第三步补
 
 ## 第五步：刷新（已有 eo/ 的项目重跑）
 
@@ -56,7 +56,7 @@ description: |
 
 1. AGENTS.md 的 eo 块（`<!-- eo:start/end -->`）整段刷新为模板当前版本；没有 eo 块 → 追加
 2. 骨架缺什么补什么（`eo/changes/INDEX.md`、`eo/handbook/INDEX.md`、`.gitignore` 的 `tmp/eo/`）
-3. 体检并列出建议（不自动改）：AGENTS.md 超 80 行或缺北极星 / 目录 / 动手前先读段；有前端但没有 ui.md；约束篇超 120 行；INDEX 里挂了不存在的篇目
+3. 体检并列出建议（不自动改）：AGENTS.md 超 80 行或缺北极星 / 目录 / 动手前先读段；web 前端没有引用 web-ui；约束篇超 120 行；INDEX 里挂了不存在的篇目；项目篇和通用篇内容重复（当年复制进来的 comments / commit / worktree 等）→ 建议删成引用；项目篇里有换到同类项目也成立的规则 → 建议按 [../eo-shared/constraints.md](../eo-shared/constraints.md) §4 提炼进通用库
 4. 用户同意的建议才执行，执行完回第四步校验
 
 ## 输出

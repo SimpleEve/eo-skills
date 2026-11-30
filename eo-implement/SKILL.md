@@ -21,7 +21,7 @@ description: |
    - change.md 全文（§1 已定、§2 AC、§3 必读约束与写入范围、§4 拆批、§5 风险）
    - §3 列出的约束篇目，以及 AGENTS.md「动手前先读」表里本次改动命中的篇目
    - 相关代码：有 `.codegraph/` 先用 codegraph，否则按目录收敛直读
-   - 涉及 UI：DESIGN.md + `eo/handbook/constraints/ui.md`，页面只组合已有组件，缺的组件先补
+   - 涉及 UI：DESIGN.md + AGENTS.md 表里 UI 那一行的约束（项目篇 + 通用篇），页面只组合已有组件，缺的组件先补
 
 2. **首次启动登记**：frontmatter 写 `base_commit: <当前 HEAD>`（已有不动），`status: implementing`
 
@@ -30,7 +30,7 @@ description: |
 4. **批内实现**
    - 按依赖顺序写；每完成一个 TODO 立即在 change.md 勾选（勾选门 = 编译、lint、相关测试绿）
    - 测试随写：逻辑密集、边界多、会被反复改的地方落成测试文件，其余靠一次性执行证据
-   - **注释零溯源**：change / TODO / AC / 审查编号不进注释，也不写「为什么这样是对的」的辩护；项目有 `eo/handbook/constraints/comments.md` 时以它为准
+   - **注释零溯源**：change / TODO / AC / 审查编号不进注释，也不写「为什么这样是对的」的辩护；完整纪律见 `../eo-shared/constraints/comments.md`，项目自己的注释篇与它冲突时以项目篇为准
    - change 没覆盖的细节：能从代码自答就自答；真正的决定问用户（按 [../eo-shared/questioning.md](../eo-shared/questioning.md)）；要改前序 change 已上线的对外契约或行为 → 按其 §5 每次必问替换还是兼容，结论补进 change.md §1
    - 发现 TODO / AC 写漏：告诉用户，确认后就地补进 change.md 再继续
 
