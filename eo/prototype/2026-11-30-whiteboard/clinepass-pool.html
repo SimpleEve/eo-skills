@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClinePass 号池 · 白板</title>
+<link rel="stylesheet" href="_engine/board.css">
+</head>
+<body>
+<div id="wb"></div>
+<script type="application/json" id="board-data">
+{
+  "project": "sub2api",
+  "title": "ClinePass 号池",
+  "summary": "上千个订阅账号挂在几十个出口 IP 上，按配额、限流、计费档位挑账号转发；Cline 一加价，当场暂停，再分清是账号还是出口的问题。",
+  "basedOn": { "commit": "89239a9", "date": "2026-11-30" },
+  "notes": ["原型：内容取自 change 记录，未对照代码核实"],
+  "parts": [
+    {
+      "type": "flow",
+      "title": "一个请求怎么走",
+      "mermaid": "flowchart LR\n  R[请求] --> S[调度器<br/>K 选最闲]\n  S --> A[(账号池<br/>冷却 · 周配额 · 暂停)]\n  S --> B[令牌桶<br/>出口 × 模型]\n  B --> F[转发<br/>首字节 / 停滞超时]\n  F -->|出口 IP| U[Cline 上游]\n  F -.超时、空响应.-> S\n  U -->|配额错误| Q[立即冷却]\n  U -->|实收 ÷ 底价| T[计费守卫]\n  T -->|≥ 2 倍| P[暂停 + 探针定性]\n  P -->|出口被标记| X[停用出口<br/>账号限量迁走]\n  P -->|账号被标记| L[被标记账号列表]\n  Q --> A",
+      "steps": [
+        { "on": ["R", "S", "A"], "say": "从 K 个候选里挑最空闲的账号" },
+        { "on": ["S", "B", "F", "U"], "say": "过令牌桶，经账号绑定的出口 IP 转发" },
+        { "on": ["F", "S"], "say": "超时或空响应：换个账号重来" },
+        { "on": ["U", "Q", "A"], "say": "配额错误带着重置时间：立刻冷却" },
+        { "on": ["U", "T", "P"], "say": "每个响应都判计费档位，≥ 2 倍就暂停" },
+        { "on": ["P", "X", "L"], "say": "再分清：是出口还是账号被标记" }
+      ]
+    },
+    {
+      "type": "sequence",
+      "title": "一次升档怎么处理",
+      "mermaid": "sequenceDiagram\n  participant G as 网关\n  participant X as 出口 X\n  participant T as 计费守卫\n  participant C as 干净出口 C\n  G->>X: 账号 A 的请求\n  X-->>G: 响应：17 倍档\n  G->>T: 判档\n  T->>G: 暂停账号 A\n  T->>C: 经 C 给 A 发探针\n  C-->>T: 1 倍\n  T->>X: 用 X 上另一个账号确认\n  X-->>T: 也升档\n  T->>G: 停用 X，账号分批迁走",
+      "says": [
+        "账号 A 照常经出口 X 转发",
+        "响应里实收是底价的 17 倍",
+        "请求一结束就判档，不等账单",
+        "先停 A，别再多扣",
+        "换干净出口，给 A 发一次探针",
+        "1 倍：问题不在 A",
+        "拿 X 上另一个账号再确认",
+        "也升档：是出口 X 被标记",
+        "停用 X；每个干净出口最多迁到 30 个账号"
+      ]
+    },
+    {
+      "type": "choices",
+      "title": "为什么这样",
+      "items": [
+        { "pick": "每个请求判档", "drop": "6 小时窗口对账单", "why": "响应里的扣费和账单逐条相等，零延迟", "ref": "#23" },
+        { "pick": "干净出口发探针", "drop": "原出口复测", "why": "出口被标记时，原地复测永远升档", "ref": "#25" },
+        { "pick": "配额错误立刻冷却", "drop": "先探测再冷却", "why": "探测拖慢标记，曾晚 82 秒", "ref": "#14" },
+        { "pick": "按出口 × 模型限流", "drop": "全池一个桶", "why": "上游就是按出口和模型分别限流", "ref": "#10 #11" }
+      ]
+    },
+    {
+      "type": "tradeoffs",
+      "title": "取舍",
+      "items": [
+        { "gain": "零延迟、不轮询账单", "cost": "升档账号先多扣一次", "ref": "#23" },
+        { "gain": "干净出口不被塞满", "cost": "满了账号只能继续停着", "ref": "#25" },
+        { "gain": "全被标记时一分不多扣", "cost": "整池暂停、不服务", "ref": "#25" },
+        { "gain": "保险丝不会放掉暂停", "cost": "全局调价只告警，要人看", "ref": "#25" }
+      ]
+    },
+    {
+      "type": "risks",
+      "title": "会在哪里坏",
+      "items": [
+        { "when": "停调阈值没配", "then": "整池反复撞 429", "guard": "上线先配 95", "ref": "手册" },
+        { "when": "额度快照滞后", "then": "撞帽账号晚停调", "guard": "阈值留缓冲", "tone": "warn", "ref": "手册" },
+        { "when": "一个出口账号太多", "then": "可能被整片标记", "guard": "迁移上限 30", "tone": "warn", "ref": "#25" },
+        { "when": "代理删了账号还挂着", "then": "出站在代理页看不到", "ref": "11-05" },
+        { "when": "Redis 内存超限", "then": "并发计数失真", "guard": "内存上限已抬高", "ref": "D2" },
+        { "when": "响应缺扣费字段", "then": "守卫判不了档", "guard": "计入失明统计", "tone": "warn", "ref": "#23" }
+      ]
+    }
+  ]
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="_engine/board.js"></script>
+</body>
+</html>

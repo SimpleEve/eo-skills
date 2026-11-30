@@ -1,0 +1,180 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/shantell-sans@5/index.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/lxgw-marker-gothic@5/index.css");
+
+/* 白板 design tokens：取值来自 tldraw DEFAULT_THEME 与 Excalidraw 调色板 / theme.scss，改值先对照那两套，不自己调色 */
+:root {
+  --wb-font-draw: "Shantell Sans", "LXGW Marker Gothic", "Kaiti SC", "STKaiti", cursive;
+  --wb-font-ui: -apple-system, "PingFang SC", "Segoe UI", system-ui, sans-serif;
+  --wb-font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  --wb-canvas: #f9fafb;
+  --wb-grid: #d9dee4;
+  --wb-paper: #ffffff;
+  --wb-ink: #1d1d1d;
+  --wb-ink-soft: #5c6370;
+  --wb-ink-faint: #9fa8b2;
+
+  --wb-blue: #4465e9;   --wb-blue-semi: #dce1f8;
+  --wb-green: #099268;  --wb-green-semi: #d3e9e3;
+  --wb-red: #e03131;    --wb-red-semi: #f4dadb;
+  --wb-orange: #e16919; --wb-orange-semi: #f8e2d4;
+
+  --wb-note-yellow: #ffdf6b;
+  --wb-note-green: #b2f2bb;
+  --wb-note-pink: #fcc2d7;
+  --wb-note-blue: #a5d8ff;
+
+  --wb-stroke-thin: 1px; --wb-stroke: 2px; --wb-stroke-bold: 4px;
+  --wb-text-s: 16px; --wb-text-m: 20px; --wb-text-l: 28px; --wb-text-xl: 36px;
+
+  --wb-island: #ffffff;
+  --wb-island-ink: #1b1b1f;
+  --wb-island-soft: #70757e;
+  --wb-island-line: #ececf1;
+  --wb-island-hover: #f1f0ff;
+  --wb-island-radius: 8px;
+  --wb-island-shadow: 0 0 1px 0 rgba(0, 0, 0, .17), 0 0 3px 0 rgba(0, 0, 0, .08), 0 7px 14px 0 rgba(0, 0, 0, .05);
+  --wb-primary: #6965db;
+  --wb-on-primary: #ffffff;
+
+  --wb-ease: cubic-bezier(.2, .8, .2, 1);
+  --wb-cam: 780ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wb-island: #232329;
+    --wb-island-ink: #e3e3e8;
+    --wb-island-soft: #9a9aa6;
+    --wb-island-line: #34343d;
+    --wb-island-hover: #2f2e3d;
+    --wb-primary: #a8a5ff;
+    --wb-on-primary: #121212;
+  }
+  /* Excalidraw 的做法：深色不另配色，整张画布反相 */
+  .wb-canvas { filter: invert(93%) hue-rotate(180deg); }
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+#wb { position: relative; height: 100%; overflow: hidden; font-family: var(--wb-font-ui); color: var(--wb-island-ink); }
+
+/* 画布 */
+.wb-canvas {
+  position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none;
+  background-color: var(--wb-canvas);
+  background-image: radial-gradient(var(--wb-grid) 1px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+.wb-canvas.is-dragging { cursor: grabbing; }
+.wb-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-family: var(--wb-font-draw); color: var(--wb-ink); }
+.wb-block { position: absolute; width: max-content; }
+.wb-titleblock { width: 900px; }
+
+/* 画在板上的东西：没讲到的先不出现 */
+.wb-world .wb-off { opacity: 0 !important; pointer-events: none; }
+.wb-world .wb-block, .wb-world svg g, .wb-world svg path, .wb-world svg line, .wb-world svg text, .wb-frame-label {
+  transition: opacity 380ms var(--wb-ease);
+}
+
+.wb-noanim, .wb-noanim * { transition: none !important; }
+
+/* 标题：直接写在板上 */
+.wb-titleblock h1 { margin: 0; font-size: 60px; font-weight: 600; line-height: 1.1; letter-spacing: .01em; }
+.wb-titleblock p { margin: 18px 0 0; max-width: 820px; font-size: var(--wb-text-m); line-height: 1.55; color: var(--wb-ink-soft); }
+.wb-memo {
+  display: inline-block; margin-top: 18px; padding: 6px 12px; font-size: var(--wb-text-s);
+  background: var(--wb-orange-semi); color: var(--wb-orange); transform: rotate(-1deg);
+}
+
+/* 框：Excalidraw 的 frame，名字写在左上角外面 */
+.wb-frame { padding: 30px 34px; }
+.wb-frame::before {
+  content: ""; position: absolute; inset: 0;
+  border: var(--wb-stroke) solid var(--wb-ink-faint); border-radius: 4px; filter: url(#wb-rough);
+}
+.wb-frame-label { position: absolute; left: 2px; top: -46px; font-size: var(--wb-text-l); white-space: nowrap; }
+.wb-frame-label b { margin-right: 10px; font-family: var(--wb-font-mono); font-size: var(--wb-text-s); font-weight: 400; color: var(--wb-blue); }
+.wb-svgwrap { position: relative; }
+.wb-svgwrap svg { display: block; }
+
+/* 时序图没有手绘模式：给线条和框加一点手抖 */
+.wb-seq svg line, .wb-seq svg rect, .wb-seq svg path { filter: url(#wb-rough); }
+.wb-seq svg text, .wb-seq svg tspan { font-family: var(--wb-font-draw) !important; }
+
+/* 讲到哪，就用蓝色马克笔描哪 */
+.wb-flow g.wb-cur path { stroke: var(--wb-blue) !important; stroke-width: 2.2px; }
+.wb-flow g.wb-cur path.wb-hatch { stroke: var(--wb-blue-semi) !important; stroke-width: 4px; }
+.wb-flow g.wb-cur foreignObject *, .wb-flow g.wb-cur text { color: var(--wb-blue) !important; fill: var(--wb-blue); }
+.wb-flow path.wb-cur { stroke: var(--wb-blue) !important; stroke-width: 3.5px !important; }
+.wb-seq line.wb-cur { stroke: var(--wb-blue) !important; stroke-width: 3px !important; }
+.wb-seq text.wb-cur { fill: var(--wb-blue) !important; font-weight: 600; }
+
+/* 便利贴 */
+.wb-cluster .wb-frame-label { position: static; margin: 0 0 26px 2px; }
+.wb-notes { display: grid; grid-template-columns: repeat(2, 270px); gap: 30px 30px; }
+.wb-note {
+  position: relative; min-height: 172px; padding: 20px 20px 42px;
+  font-size: var(--wb-text-m); line-height: 1.35; color: var(--wb-ink);
+  background: var(--wb-note-yellow); border-radius: 2px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .08), 0 8px 14px -6px rgba(0, 0, 0, .22);
+  transform: rotate(var(--r, 0deg));
+  transition: opacity 360ms var(--wb-ease), transform 520ms cubic-bezier(.3, 1.4, .5, 1), outline-color 200ms;
+  outline: 3px dashed transparent; outline-offset: 8px;
+}
+.wb-note.wb-off { transform: rotate(var(--r, 0deg)) translateY(14px) scale(.9); }
+.wb-note.wb-cur { outline-color: var(--wb-blue); }
+.wb-note--green { background: var(--wb-note-green); }
+.wb-note--pink { background: var(--wb-note-pink); }
+.wb-note--blue { background: var(--wb-note-blue); }
+.wb-note-main { font-weight: 600; }
+.wb-note-drop { margin-top: 8px; color: var(--wb-ink-soft); }
+.wb-note-drop s { text-decoration-thickness: 2px; text-decoration-color: var(--wb-red); }
+.wb-note-cost { margin-top: 8px; color: var(--wb-ink-soft); }
+.wb-note-when { color: var(--wb-ink-soft); margin-bottom: 6px; }
+.wb-note-why { margin-top: 12px; font-size: var(--wb-text-s); color: var(--wb-ink-soft); }
+.wb-note-ref { position: absolute; right: 14px; bottom: 12px; font-family: var(--wb-font-mono); font-size: 13px; color: var(--wb-ink-soft); }
+.wb-stamp {
+  position: absolute; left: 16px; bottom: 10px; padding: 2px 10px; font-size: var(--wb-text-s);
+  border: var(--wb-stroke) solid currentColor; border-radius: 4px; transform: rotate(-2deg);
+}
+.wb-stamp--good { color: var(--wb-green); }
+.wb-stamp--warn { color: var(--wb-orange); }
+.wb-stamp--none { color: var(--wb-red); }
+
+/* 浮在画布上的控件（Excalidraw island） */
+.wb-island { position: absolute; background: var(--wb-island); border-radius: var(--wb-island-radius); box-shadow: var(--wb-island-shadow); }
+.wb-id { left: 16px; top: 16px; display: flex; align-items: baseline; gap: 10px; padding: 8px 14px; font-size: 13px; }
+.wb-id b { font-weight: 600; }
+.wb-id span { color: var(--wb-island-soft); }
+.wb-id code { font-family: var(--wb-font-mono); font-size: 12px; color: var(--wb-island-soft); }
+.wb-dock {
+  left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+  padding: 6px 6px 6px 14px; max-width: calc(100% - 32px);
+}
+.wb-say { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.wb-say-sec { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--sec-semi, var(--wb-island-line)); color: var(--sec, var(--wb-island-soft)); }
+.wb-say-sec:empty { display: none; }
+.wb-say-t {
+  min-width: 0; font-family: var(--wb-font-draw); font-size: 18px; color: var(--wb-island-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: opacity 160ms var(--wb-ease);
+}
+.wb-say-t.is-out { opacity: 0; }
+.wb-dock[data-sec="blue"] { --sec: var(--wb-blue); --sec-semi: var(--wb-blue-semi); }
+.wb-dock[data-sec="green"] { --sec: var(--wb-green); --sec-semi: var(--wb-green-semi); }
+.wb-dock[data-sec="orange"] { --sec: var(--wb-orange); --sec-semi: var(--wb-orange-semi); }
+.wb-dock[data-sec="red"] { --sec: var(--wb-red); --sec-semi: var(--wb-red-semi); }
+.wb-ctl { flex: none; display: flex; align-items: center; gap: 2px; padding-left: 8px; border-left: 1px solid var(--wb-island-line); }
+.wb-btn {
+  height: 36px; min-width: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent;
+  font: inherit; font-size: 15px; color: var(--wb-island-ink); cursor: pointer;
+}
+.wb-btn:hover { background: var(--wb-island-hover); }
+.wb-btn:disabled { opacity: .35; cursor: default; background: transparent; }
+.wb-btn--next { padding: 0 16px; background: var(--wb-primary); color: var(--wb-on-primary); font-weight: 600; }
+.wb-btn--next:hover { background: var(--wb-primary); filter: brightness(1.08); }
+.wb-count { min-width: 52px; text-align: center; font-family: var(--wb-font-mono); font-size: 12px; color: var(--wb-island-soft); }
+.wb-hint { position: absolute; right: 18px; bottom: 26px; font-size: 12px; color: var(--wb-island-soft); }
+
+@media (max-width: 760px) { .wb-hint { display: none; } .wb-say-t { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

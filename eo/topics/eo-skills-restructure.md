@@ -40,6 +40,10 @@ updated: 2026-11-30
 | T23 | 准入：换到同类的另一个项目照做也不会错才进库，只去掉项目名不算 | 用户纠正：要能适配同类项目，不是去名就能用 | 11-30 |
 | T24 | 命名：不分类别的按工具或主题（docker、comments、prod-debugging）；只在某类项目成立的加类别前缀（game-ui、game-play、web-ui、gateway-quota） | 用户提出 game- 前缀，按类别拉取复用 | 11-30 |
 | T25 | eo-record 写规则时先判通用并拆分，写库在 eo-skills 单独提交；eo-init 按 INDEX「适用」列选引用，刷新时提示删除复制件、提炼可通用规则 | 规则要有消费方 | 11-30 |
+| T26 | 白板分两层：`eo/docs` 的 md 四格（怎么工作 / 为什么 / 取舍 / 会坏在哪）是给 agent 的事实来源，归档时照常更新；HTML 白板只在用户说「画白板 X」时生成，标「基于哪个提交」 | HTML 生成费 token；md 便宜且常新 | 11-30 |
+| T27 | HTML 白板 = skill 自带模板：引擎与 design token 复制到项目 `eo/whiteboard/_engine/`，每页只写一段 JSON 数据；放 `eo/whiteboard/<模块>.html` 并提交 | 样式不走样、生成省 token、模板升级重画即生效 | 11-30 |
+| T28 | Mermaid 与字体先走 jsdelivr，不内置；「现在到哪」不进 HTML，交给观测台和聊天里现算 | 静态快照会过期 | 11-30 |
+| T29 | 新增 `eo-whiteboard`：画白板、看白板、考（闭卷答辩）；归档时命中风险信号或新建模块问一句「考一次？」，讲错要弄懂复述，漏掉只记录，不拦归档；白板要求项目有 `eo/` | 方法未验证前不设硬门 | 11-30 |
 
 目录（T1 + T7 + T8 + T12 + T13 合起来）：
 
@@ -63,7 +67,7 @@ updated: 2026-11-30
 ## 待定
 
 后续话题：
-- ② 白板格式与闭卷验证强度（t3-extend 会话遗留：讲错必须弄懂、不拦合入，强度待定）
+- ② 白板：视觉与交互待确认（v2 原型 `eo/prototype/2026-11-30-whiteboard/`：tldraw / Excalidraw 风格的一整张画布，边讲边画；调研见 `eo/research/2026-11-30-whiteboard-design-tokens.md`）
 - ③ 两层主控与合入队列
 - ④ 观测台
 

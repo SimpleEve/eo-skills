@@ -13,3 +13,4 @@
 | 2026-08-21 | [agent 可观测性与 checkpoint](agent-observability-checkpoints.md) | checkpoint, 可观测性, output-styles, claude-code, devin, cursor, openhands, copilot-cca, 双模式汇报, 可打断 | 业界收敛于「默认推进+随时可打断+单事实源双层投影」——双模式输出走一处产出两处渲染，checkpoint 词义三方撞车需显式声明 |
 | 2026-08-21 | [CodeGraph 召回能力与 worktree 索引](codegraph-recall-capability.md) | codegraph, mcp, 代码索引, recall, worktree, git-log, 文档停维护 | codegraph 类工具只索引当前代码快照不含 git 历史与意图——agent-handbook/state 可停维护但 recall 须 CodeGraph+git log+意图文档三段拼；worktree 索引按目录隔离、官方刻意不共享，各自 init（秒到分钟级） |
 | 2026-08-04 | [implement 与 test 职责边界竞品调研](2026-08-04-implement与test职责边界竞品调研.md) | coding-agent, skill, implement, test, tdd, context-rot | 四个代表性 skill 体系没有统一归属；主流做法是实施者保留快速反馈，独立测试角色承担覆盖补缺与 E2E，gstack 明确用新鲜上下文隔离覆盖审计 |
+| 2026-11-30 | [白板类产品的设计 token](2026-11-30-whiteboard-design-tokens.md) | whiteboard, design-token, tldraw, excalidraw, mermaid | 近白画布 + 近黑墨线 + 手写字 + 少量马克笔色与淡底，控件浮在画布上；Mermaid handDrawn 只对流程图生效 |
