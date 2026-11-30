@@ -51,6 +51,11 @@ updated: 2026-11-30
 | T34 | 合入：线主控轮到时在自己 worktree `git merge main` 并当场解冲突（不 rebase），上层主控只做 `--ff-only`；冲突不再「派回引入方」 | 报告引用的提交哈希要保持有效；历史上冲突全由合并的一方当场解，「派回」0 次 | 11-30 |
 | T35 | 合前检查：失败项回 main 当前 head 对照，main 上也失败的列出不拦，只有本线新增的失败必须修完 | 历史上每次都靠基线对照放行；重跑是合入的主要成本 | 11-30 |
 | T36 | 试跑等用户下次在同一项目有两件互不相干的需求时做 | 现在没有哪个项目手上有两个新确认、互不依赖的 change | 11-30 |
+| T37 | 观测台分两层：总览（一行一个项目）+ 项目页（一行一条泳道，列是在做 / 下一步 / 之后 / 积压 / 已完成），同一页面切换；用 eo-dashboard 的 token，不照抄参考截图的布局 | 泳道按项目内模块分，跨项目合不到一张图；用户否了竖排列表与大框「要你拍板」 | 12-01 |
+| T38 | 刷新靠本机脚本每 30 秒重算、页面自动刷新，不常驻 agent；第一版覆盖本机与 eve-agent（ssh），27 那台以后 | 事实都在文件、git 与 T3 库里，脚本算不花 token | 12-01 |
+| T39 | 「下一件事」来自路线图：出口项按先后排，第一个没勾的就是下一件；当前阶段要做的 backlog 写成出口项；泳道表写在路线图里 | 没有写下来的计划就只能靠 agent 猜；14 个项目里 12 个没有计划 | 12-01 |
+| T40 | 会话点了回到原客户端：T3 线程用 `t3extend://threads/<环境>/<线程>`；会话列表取 T3 库里未收尾、非子 agent 的线程 | T3 Extend 只接受这种深链；`t3-thread://` 只在 T3 聊天里有效 | 12-01 |
+| T41 | 新增 eo-desk（第 12 个 skill）：开 + 规划；兔村路线图写在 `eo-doc/milestones.md`，不迁移其他目录 | 触发与范围都和 eo-loop、eo-whiteboard 不同 | 12-01 |
 | T30 | 白板视觉取 tldraw / Excalidraw：近白画布、近黑墨线、四种马克笔色与便利贴，深色整张反相；字体用 IBM Plex Sans + 系统黑体，手绘感只留在线条上 | 用户：手写中文字体太花 | 11-30 |
 | T31 | 交互：一整张画布，「下一步」边讲边画、镜头跟随；随时拖动缩放看全貌；带目录与全文搜索（荧光笔标命中，回车跳下一处） | 用户要求加搜索 | 11-30 |
 | T32 | 布局由引擎自动排，agent 只写内容；页面类型：流程图、时序图、状态图、关键参数表、为什么 / 取舍 / 会坏在哪三组便利贴；标题区放关键数字 | 用户：信息太少，要补系统架构、部署架构、设计方案、关键信息 | 11-30 |
@@ -81,7 +86,7 @@ updated: 2026-11-30
 
 后续话题：
 - ③ 两层主控：规则已落地，等真实项目两条线试跑（T36）
-- ④ 观测台
+- ④ 观测台：eo-desk v1 已落地（T37–T41）；会话里「要你做的」要不要定成全局回复格式，待定
 
 ## 查到的事实
 
@@ -92,10 +97,14 @@ updated: 2026-11-30
 - sub2api 的 `docs/` 大部分来自上游作者；AGENTS.md 与 CLAUDE.md 两份内容完全相同
 - grilling 原文：mattpocock/skills 的 `skills/productivity/grilling`；写文档的部分在 `skills/engineering/domain-modeling`（ADR 三条件）
 
+- 观测台现状（11-30 / 12-01）：三台机器 53 个未收尾 T3 会话，26 个真在等用户，22 个不用用户做事；T3 的待答问题和线程状态都分不出谁在等用户；28 个未归档 change 里 18 个两周以上没动；14 个活跃项目里 12 个没有路线图
+- T3 Extend 深链 `t3extend://threads/<环境 id>/<线程 id>`（也认 `t3code:`），环境 id 在 `userdata/environment-id`；会话来源：Claude 记录的 `entrypoint`（t3-code / cli），Codex 的 `originator`（T3 Code / codex_exec）
+
 ## 产出
 
 - 决策：D7（eo/ 单目录）、D8（删 board / sync）、D9（10 个 skill）、D10（成批提问），见 eo/decisions.md
 - 决策：D11（通用约束库）
 - 白板：`eo-whiteboard`（画 / 看 / 考，assets 引擎 + scripts/check.py）；第一页 sub2api `eo/whiteboard/clinepass-pool.html`
+- 观测台：D13；`eo-desk/`（SKILL.md、assets/desk.html、scripts/desk.py）、`eo-shared/milestones.md`；兔村 `eo-doc/milestones.md` 是第一份路线图
 - 两层主控：D12；`eo-loop/references/lines.md`、`eo-shared/merge-queue.md`、基底 `t3-delegate.md` / `manual.md`，orca 基底补开线；granularity §6 去掉「冲突派回引入方」
 - 落地：eo-skills main `0e0779e`；试点：sub2api 迁移完成（`fe0c5f714`，两个读生产手册的集成测试改路径后实跑通过）；通用约束库首批 7 篇，sub2api 调度篇拆成项目参数 + 引用

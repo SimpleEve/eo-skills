@@ -49,7 +49,7 @@ change 是**过程工件**：起草期承载澄清与拆解，实施期承载进
 1. 定身份：slug 查重，`seq` = 现有最大号 +1，目录 `<NN>-<slug>/`（规则见 [../eo-shared/conventions.md](../eo-shared/conventions.md) §1）
 2. 按 [references/change-template.md](references/change-template.md) 写 `change.md`（`status: draft`，≤60 行）
 3. **探针对齐**：在对话里亮出 §1 + §2，不甩文件路径让用户通读——目的是尽快暴露分歧。用户否 → 就地改再亮
-4. 用户确认 → `status: confirmed`；更新 `eo/changes/INDEX.md`（顺手查 seq 重号，30 天没动的未归档条目提醒一行）
+4. 用户确认 → `status: confirmed`；更新 `eo/changes/INDEX.md`（顺手查 seq 重号，30 天没动的未归档条目提醒一行）；有路线图 → 按 [../eo-shared/milestones.md](../eo-shared/milestones.md) §3 认领出口项
 5. 提示下一步：挂了方案审查 → `/eo-review <change> 方案审查`；否则 `/eo-implement <change>`；想一口气跑完 → `/eo-loop`
 
 ## 回炉（方案本身要改）

@@ -139,7 +139,7 @@
 
 ### 5. 用户确认 → 写入文件
 
-写进 `eo/docs/milestones.md`（模板见 `../templates/milestones.md`）：终态 + 一个阶段一节（验收画面、出口项、依赖）；任务不写进 milestones，到时候各自开 change。当前阶段同步写进 AGENTS.md。
+写进 `eo/docs/milestones.md`（格式见 `../../eo-shared/milestones.md`，模板见 `../templates/milestones.md`）：终态 + 泳道表 + 一个阶段一节（验收画面、出口项、依赖）。当前阶段要做完的事都写成出口项并按先后排，第一个没勾的就是下一件事；细节到时候各自开 change。当前阶段同步写进 AGENTS.md。
 
 **整个过程不超过 5 轮对话**。避免过度讨论——先落地，再迭代。
 

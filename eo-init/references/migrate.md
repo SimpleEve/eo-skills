@@ -15,7 +15,7 @@
 | 旧位置 | 新位置 | 动作 |
 |---|---|---|
 | `.eo-project.json`、`.eo-project.local.json` | — | 读完删除 |
-| 管理侧 `roadmap.md` + `phases/*.md` | `eo/docs/milestones.md` | 合成「终态 + 一个阶段一节」，保留验收画面与出口项，阶段内任务清单不搬 |
+| `eo-doc/milestones.md`（有就以它为准）；否则管理侧 `roadmap.md` + `phases/*.md` | `eo/docs/milestones.md` | 前者原样搬；后者合成「终态 + 一个阶段一节」，保留验收画面与出口项，阶段内任务清单不搬 |
 | 管理侧 `decisions/*.md` + INDEX | `eo/decisions.md` | 按日期压成 D 条（格式见 eo-record/references/decision-format.md）；已被取代的标「推翻」 |
 | 管理侧 `lessons/*.md` + INDEX | `eo/handbook/constraints/<领域>.md` | 「规则」节改写成规则行，带来源日期；写不成规则的列给用户决定留不留；换到同类项目也成立的部分按 `../../eo-shared/constraints.md` §4 列给用户，确认后提炼进通用库，项目篇只留参数与实例 |
 | 管理侧 `backlog/*.md`（`archive/` 除外） | `eo/backlog.md` | 一张卡一行：日期 + 标题 + 来源；`archive/` 丢弃 |

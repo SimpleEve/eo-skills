@@ -12,7 +12,7 @@
 ## 目录
 | 路径 | 是什么 | 什么时候读 |
 |---|---|---|
-| eo-*/ | 11 个 skill：SKILL.md + 用到时才读的 references/（eo-whiteboard 另有 assets/ 引擎与 scripts/ 校验） | 改对应 skill 时 |
+| eo-*/ | 12 个 skill：SKILL.md + 用到时才读的 references/（eo-whiteboard、eo-desk 另有 assets/ 模板与 scripts/ 脚本） | 改对应 skill 时 |
 | eo-shared/ | 多个 skill 共用的规范，只写一处 | 改口径时；skill 里引用它 |
 | install.sh / install.bat | 软链安装到 ~/.agents/skills 与各 agent 目录 | 改安装方式时 |
 | eo/ | 本仓自己的设计、决策、调研、手册、变更 | 按下表一跳直达 |

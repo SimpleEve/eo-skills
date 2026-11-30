@@ -46,7 +46,7 @@ description: |
 
 1. **backlog**：implement.md / test.md / review.md 非阻塞观察里去向为「记入 eo/backlog.md」的，加上 §2 不通过的非阻塞项，各追加一行（日期 + 一句话 + 来源 `#NN`）
 2. **eo/docs/**：本 change 改变了某模块「现在怎么工作」→ 更新 `eo/docs/modules/<模块>.md` 对应节（四节格式见 [../eo-shared/layout.md](../eo-shared/layout.md) §6）；新模块就新建一篇并在 `eo/docs/README.md` 挂一行。只写现状，不写过程
-3. **milestones**：change 属于某个阶段 → 勾 `eo/docs/milestones.md` 对应出口项；阶段全部完成 → 更新 AGENTS.md「当前阶段」行
+3. **milestones**：change 属于某个阶段 → 勾 `eo/docs/milestones.md` 对应出口项；阶段全部完成 → 状态改完成、下一阶段改进行中，更新 AGENTS.md「当前阶段」行（格式见 [../eo-shared/milestones.md](../eo-shared/milestones.md)）
 4. **议题**：change 来自某个议题 → 在议题「产出」节标记完成；议题的 change 全部归档 → `status: settled`
 5. **值得沉淀的规则或决策**：踩过的坑能写成「下次做 X 要 Y」、或定下的取舍满足进 decisions.md 的三条件（见 [../eo-shared/topic.md](../eo-shared/topic.md) §3）→ 提议 /eo-record，用户点头才写
 

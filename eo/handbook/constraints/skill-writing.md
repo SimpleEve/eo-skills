@@ -15,4 +15,4 @@
 
 ## 门禁
 - `wc -l eo-*/SKILL.md eo-shared/*.md eo-shared/constraints/*.md` 核对预算
-- `grep -rn "eo-doc\|\.eo-project\|project_root\|eo-board\|eo-sync" eo-*/ eo-shared/` 应为 0（旧布局只允许出现在 eo-init/references/migrate.md 与 eo-shared/layout.md 的识别说明里）
+- `grep -rn "eo-doc\|\.eo-project\|project_root\|eo-board\|eo-sync" eo-*/ eo-shared/` 应为 0（旧布局只允许出现在 eo-init/references/migrate.md 与 eo-shared/layout.md 的识别说明里；eo-desk/ 与 eo-shared/milestones.md 为只读兼容未迁移项目而保留）
