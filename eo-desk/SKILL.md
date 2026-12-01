@@ -31,12 +31,12 @@ description: |
 | change 的六段阶段条（方案 实施 测试 审查 验收 归档） | change.md 的 status、test.md / review.md 开头的结论、带 `[change-id]` 前缀的提交时间 |
 | 停住 | 没归档，且最近一次带前缀的提交（没有就看目录提交）超过 `stale_days` |
 | 积压 | backlog 里没进路线图的条目（`eo/backlog.md`，或旧布局的 `eo-doc/vault/backlog/` 卡片） |
-| 等你 | 路线图备注 `等你·…`；测试或审查没过且 3 天没人修；待验收；会话末尾写的「要你做的」 |
+| 等你 | 路线图备注 `等你·…`；测试或审查没过且 3 天没人修；待验收；会话最后一条回复里的「要你做的」（格式见 [../eo-shared/reply-contract.md](../eo-shared/reply-contract.md) §1） |
 | 没收尾的会话 | T3 会话库里没收尾、不是子 agent 的线程；标题链到 `t3extend://` / `t3code://`，点开回到 T3 |
 
 ## 事实说明
 
 - 会话只读 T3 的库，命令行直接开的 Claude / Codex 会话不在列
-- 会话末尾没写「要你做的」时只列在「没收尾的会话」，不计入等你
+- 会话最后一条回复没写「要你做的」时只列在「没收尾的会话」，不计入等你；写了「不需要你做什么」标为可以收尾
 - 远端机器：脚本经 ssh 送过去跑 `--emit-json`；连不上就用上一次的数据，页面顶部提示
 - 只依赖 Python 3.9+ 标准库；模板在 `assets/desk.html`，样式 token 取自 eo-dashboard 的设计系统

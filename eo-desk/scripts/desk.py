@@ -263,19 +263,37 @@ def read_backlog(lay):
 
 # ---------- T3 会话 ----------
 
+ASK_HEAD = re.compile(r"^[ \t]*(?:#{1,4}[ \t]*)?\**需?要你做的\**[ \t]*[:：]?[ \t]*\**[ \t]*$", re.M)
+ASK_ITEM = re.compile(r"^ ?(?:[-*]|\d+[.、])[ \t]*\**[\[【]?(拍板|转告|验收|动手)?[\]】]?\**[ \t]*[·・：:]?[ \t]*(.+)")
+ASK_SUB = re.compile(r"^[ \t]{2,}(?:[-*][ \t]*)?(背景|推荐)[：:][ \t]*(.+)")
+
+
 def parse_asks(text):
-    """会话末条里的「要你做的」块 → [{type, text}]；写了「不需要你做什么」→ 'none'"""
-    if re.search(r"不需要你做什么|没有需要你", text or ""):
-        return "none"
-    m = re.search(r"要你做的[^\n]*\n((?:\s*(?:[-*]|\d+[.、])\s*.+\n?)+)", text or "")
-    if not m:
-        return []
+    """回复里的「要你做的」块 → [{type, text, bg, rec}]；写了「不需要你做什么」→ 'none'。格式见 eo-shared/reply-contract.md §1"""
+    text = text or ""
     asks = []
-    for line in m.group(1).splitlines():
-        lm = re.match(r"\s*(?:[-*]|\d+[.、])\s*[\[【]?(拍板|转告|验收|动手)?[\]】]?\s*[：:]?\s*(.+)", line)
-        if lm:
-            asks.append({"type": lm.group(1) or "拍板", "text": re.sub(r"\*\*", "", lm.group(2))[:120]})
-    return asks
+    m = ASK_HEAD.search(text)
+    if m:
+        gap = False
+        for line in text[m.end():].splitlines()[1:]:
+            if not line.strip():
+                gap = True
+                continue
+            it = ASK_ITEM.match(line)
+            if it and (it.group(1) or not gap):
+                # 没写类型的旧写法只认紧跟标题、中间没空行的条目
+                asks.append({"type": it.group(1) or "拍板", "text": re.sub(r"\*\*", "", it.group(2)).strip()[:120]})
+                continue
+            sub = ASK_SUB.match(line)
+            if asks and sub:
+                asks[-1]["bg" if sub.group(1) == "背景" else "rec"] = re.sub(r"\*\*", "", sub.group(2)).strip()[:120]
+            elif asks and line[:2].isspace():
+                continue
+            else:
+                break
+    if asks:
+        return asks
+    return "none" if re.search(r"不需要你做什么|没有需要你裁决", text) else []
 
 
 def snippet(text):

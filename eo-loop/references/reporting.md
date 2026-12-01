@@ -5,9 +5,9 @@
 一切等待窗口化，单窗 ≤10 分钟。**窗口到期或到达观测点（节点边界），无论有没有进展**，向用户发一次，并追加到 `tmp/eo/loop/<slug>/journal.md`（可丢弃，不作信源）：
 
 ```
-• <HH:MM> <本窗口事件标题>
+<「要你做的」块，列出要裁决的事并附上 status 为 awaiting-human / blocked 的 change；没有就写「不需要你做什么」——格式见 ../../eo-shared/reply-contract.md §1>
 
-<要不要你裁决——没有就明说「没有需要你裁决的事项」；有就列出，并附上 status 为 awaiting-human / blocked 的 change>
+• <HH:MM> <本窗口事件标题>
 <brief：原样引用当前 change 的 frontmatter brief，没写就明说「brief 未写」>
 
 <实质摘要：按主题归组的要点，不是操作流水>

@@ -27,7 +27,7 @@ description: |
    - 回复契约四条（[../eo-shared/reply-contract.md](../eo-shared/reply-contract.md)），「主要产出」引用已有证据：implement.md 的入口与自验、test.md 结论、`shots/` 截图、acceptance.md——引用不重建
    - 列出第四层将要回写的内容（哪几行进 backlog、哪篇 docs 要改、milestones 勾哪项）
    - 命中风险信号或新建了模块 → 加问一句「考一次？约 10 分钟」（按 /eo-whiteboard「考」进行），用户一个词就跳过；改到的模块已有白板 → 提一行「白板落后，要更新说一声」，不自动画
-   - 然后才是确认提问；还有未勾人工项 → 提议「带我验收」逐项走
+   - 确认提问写进回复开头的「要你做的」（「拍板：归档吗」，格式见 reply-contract §1），排在四条之前；还有未勾人工项 → 同一块里加「验收：带我验收」逐项走
 
 ## 第二层：工作区结算
 

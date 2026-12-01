@@ -2,7 +2,7 @@
 topic: eo-skills-restructure
 status: open          # open | settled | dropped
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # eo-skills 重构：目录精简、白板、两层主控、观测台
@@ -56,6 +56,7 @@ updated: 2026-11-30
 | T39 | 「下一件事」来自路线图：出口项按先后排，第一个没勾的就是下一件；当前阶段要做的 backlog 写成出口项；泳道表写在路线图里 | 没有写下来的计划就只能靠 agent 猜；14 个项目里 12 个没有计划 | 12-01 |
 | T40 | 会话点了回到原客户端：T3 线程用 `t3extend://threads/<环境>/<线程>`；会话列表取 T3 库里未收尾、非子 agent 的线程 | T3 Extend 只接受这种深链；`t3-thread://` 只在 T3 聊天里有效 | 12-01 |
 | T41 | 新增 eo-desk（第 12 个 skill）：开 + 规划；兔村路线图写在 `eo-doc/milestones.md`，不迁移其他目录 | 触发与范围都和 eo-loop、eo-whiteboard 不同 | 12-01 |
+| T42 | 停下交回给用户时，回复第一段固定写「**要你做的**」：拍板 / 转告 / 验收 / 动手四种，拍板必带推荐，可加背景；没有就写「不需要你做什么」，纯问答不写。口径在 `eo-shared/reply-contract.md` §1，questioning 的提问、eo-archive 的归档确认、eo-loop 的窗口报告都用它；全局 CLAUDE.md 与 Codex 全局 AGENTS.md 放压缩版（用户确认原文后再改） | 60 个没收尾的会话里脚本只认得出 7 件在等你，人工清点是 26 件；在等你的会话大多不在 eo 项目里，只有全局配置覆盖得到 | 12-01 |
 | T30 | 白板视觉取 tldraw / Excalidraw：近白画布、近黑墨线、四种马克笔色与便利贴，深色整张反相；字体用 IBM Plex Sans + 系统黑体，手绘感只留在线条上 | 用户：手写中文字体太花 | 11-30 |
 | T31 | 交互：一整张画布，「下一步」边讲边画、镜头跟随；随时拖动缩放看全貌；带目录与全文搜索（荧光笔标命中，回车跳下一处） | 用户要求加搜索 | 11-30 |
 | T32 | 布局由引擎自动排，agent 只写内容；页面类型：流程图、时序图、状态图、关键参数表、为什么 / 取舍 / 会坏在哪三组便利贴；标题区放关键数字 | 用户：信息太少，要补系统架构、部署架构、设计方案、关键信息 | 11-30 |
@@ -86,7 +87,7 @@ updated: 2026-11-30
 
 后续话题：
 - ③ 两层主控：规则已落地，等真实项目两条线试跑（T36）
-- ④ 观测台：eo-desk v1 已落地（T37–T41）；会话里「要你做的」要不要定成全局回复格式，待定
+- ④ 观测台：eo-desk v1 已落地（T37–T41）；回复格式已定（T42），全局配置等用户确认原文
 
 ## 查到的事实
 
@@ -105,6 +106,6 @@ updated: 2026-11-30
 - 决策：D7（eo/ 单目录）、D8（删 board / sync）、D9（10 个 skill）、D10（成批提问），见 eo/decisions.md
 - 决策：D11（通用约束库）
 - 白板：`eo-whiteboard`（画 / 看 / 考，assets 引擎 + scripts/check.py）；第一页 sub2api `eo/whiteboard/clinepass-pool.html`
-- 观测台：D13；`eo-desk/`（SKILL.md、assets/desk.html、scripts/desk.py）、`eo-shared/milestones.md`；兔村 `eo-doc/milestones.md` 是第一份路线图
+- 观测台：D13；`eo-desk/`（SKILL.md、assets/desk.html、scripts/desk.py）、`eo-shared/milestones.md`；兔村 `eo-doc/milestones.md` 是第一份路线图；回复格式 `eo-shared/reply-contract.md` §1（T42）
 - 两层主控：D12；`eo-loop/references/lines.md`、`eo-shared/merge-queue.md`、基底 `t3-delegate.md` / `manual.md`，orca 基底补开线；granularity §6 去掉「冲突派回引入方」
 - 落地：eo-skills main `0e0779e`；试点：sub2api 迁移完成（`fe0c5f714`，两个读生产手册的集成测试改路径后实跑通过）；通用约束库首批 7 篇，sub2api 调度篇拆成项目参数 + 引用

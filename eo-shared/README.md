@@ -17,7 +17,7 @@
 | [constraints/](constraints/INDEX.md) | 通用约束库：换到同类项目也成立的规则（不是规范，是被项目引用的约束篇；每篇按约束格式 ≤120 行） |
 | [topic.md](topic.md) | 议题文档：何时建、格式、进 decisions.md 的门槛 |
 | [research.md](research.md) | 调研沉淀的格式、INDEX 与消费规则 |
-| [reply-contract.md](reply-contract.md) | 长任务收尾汇报四条 |
+| [reply-contract.md](reply-contract.md) | 停下等你时的「要你做的」；长任务收尾汇报四条 |
 | [goal-contract.md](goal-contract.md) | 目标契约七维、证明分层、Unknown 权限（eo-loop 执行守卫用） |
 | [jev-gate.md](jev-gate.md) | jev 独立复判：风险信号复判、卡点根因预判 |
 
