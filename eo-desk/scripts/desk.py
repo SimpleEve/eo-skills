@@ -5,6 +5,7 @@
   desk.py                 生成一次
   desk.py --watch         按配置的间隔一直重算（默认 30 秒）
   desk.py --emit-json     只输出本机数据（给远端机器经 ssh 调用）
+  desk.py --autostart on  macOS：登录后自动常驻刷新，挂了自动拉起（off 撤掉并停止）
 配置：~/.eo-skills/desk/config.json（首次运行自动写默认值）
 """
 import argparse, datetime as dt, json, os, re, sqlite3, subprocess, sys, time
@@ -263,9 +264,10 @@ def read_backlog(lay):
 
 # ---------- T3 会话 ----------
 
-ASK_HEAD = re.compile(r"^[ \t]*(?:#{1,4}[ \t]*)?\**需?要你做的\**[ \t]*[:：]?[ \t]*\**[ \t]*$", re.M)
-ASK_ITEM = re.compile(r"^ ?(?:[-*]|\d+[.、])[ \t]*\**[\[【]?(拍板|转告|验收|动手)?[\]】]?\**[ \t]*[·・：:]?[ \t]*(.+)")
-ASK_SUB = re.compile(r"^[ \t]{2,}(?:[-*][ \t]*)?(背景|推荐)[：:][ \t]*(.+)")
+EMO = r"(?:[\u2190-\u2BFF\U0001F000-\U0001FAFF]\uFE0F?[ \t]*)?"  # 标题和条目前可带一个 emoji
+ASK_HEAD = re.compile(r"^[ \t]*(?:#{1,4}[ \t]*)?" + EMO + r"\**[ \t]*" + EMO + r"需?要你做的\**[ \t]*[:：]?[ \t]*\**[ \t]*$", re.M)
+ASK_ITEM = re.compile(r"^ ?(?:[-*]|\d+[.、])[ \t]*" + EMO + r"\**" + EMO + r"[\[【]?(拍板|转告|验收|动手)?[\]】]?\**[ \t]*[·・：:]?[ \t]*(.+)")
+ASK_SUB = re.compile(r"^[ \t]{2,}(?:[-*][ \t]*)?" + EMO + r"(背景|推荐)[：:][ \t]*(.+)")
 
 
 def parse_asks(text):
@@ -522,7 +524,7 @@ def scan_remote(r, cache):
     try:
         res = subprocess.run(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", r["ssh"], "python3", "-", "--emit-json",
                               "--machine", r["name"]], input=Path(__file__).read_text(), capture_output=True, text=True, timeout=60)
-        data = json.loads(res.stdout)
+        data = [p for p in json.loads(res.stdout) if p["root"] not in r.get("skip", [])]  # skip：只是同步副本的目录
         cache[r["name"]] = {"at": now(), "projects": data}
         return data, None
     except Exception as e:
@@ -558,12 +560,49 @@ def render(conf, cache):
     return out, len(projects), warnings
 
 
+LABEL = "local.eo-skills.desk"
+
+
+def autostart(on):
+    """macOS：用 launchd 在登录后跑 --watch，进程退出自动拉起；off 撤掉"""
+    if sys.platform != "darwin":
+        sys.exit("开机自启只支持 macOS；其他系统用 nohup 或 systemd")
+    import plistlib, shutil
+    plist = HOME / "Library" / "LaunchAgents" / (LABEL + ".plist")
+    domain = "gui/%d" % os.getuid()
+    subprocess.run(["launchctl", "bootout", "%s/%s" % (domain, LABEL)], capture_output=True)
+    if not on:
+        plist.unlink(missing_ok=True)
+        print("已关闭开机自启，后台刷新已停")
+        return
+    subprocess.run(["pkill", "-f", "desk.py --watch"], capture_output=True)  # 手动起的那份让给 launchd
+    log = Path(os.path.expanduser(load_conf()["out"])).parent / "desk.log"
+    plist.parent.mkdir(parents=True, exist_ok=True)
+    with open(plist, "wb") as f:
+        plistlib.dump({"Label": LABEL, "ProgramArguments": [shutil.which("python3") or sys.executable,
+                                                             os.path.abspath(__file__), "--watch"],
+                       "RunAtLoad": True, "KeepAlive": True, "ProcessType": "Background",
+                       "EnvironmentVariables": {"PATH": os.environ.get("PATH", "/usr/bin:/bin")},
+                       "StandardOutPath": "/dev/null", "StandardErrorPath": str(log)}, f)
+    for _ in range(10):  # 刚 bootout 时 bootstrap 可能报 I/O 错，稍等重试
+        r = subprocess.run(["launchctl", "bootstrap", domain, str(plist)], capture_output=True, text=True)
+        if r.returncode == 0:
+            print("已开机自启：登录后自动刷新，挂了会自己拉起；错误日志 %s" % log)
+            return
+        time.sleep(0.5)
+    sys.exit("launchctl 没装上：%s" % r.stderr.strip())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--watch", action="store_true")
     ap.add_argument("--emit-json", action="store_true")
     ap.add_argument("--machine", default="本机")
+    ap.add_argument("--autostart", choices=["on", "off"])
     a = ap.parse_args()
+    if a.autostart:
+        autostart(a.autostart == "on")
+        return
     if a.emit_json:
         conf = dict(DEFAULT_CONF)
         if CONF.is_file():

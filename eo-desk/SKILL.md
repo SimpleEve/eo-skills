@@ -11,8 +11,8 @@ description: |
 
 ## 开（「打开观测台」「哪里要我拍板」「下一件事是什么」）
 
-1. 生成：`python3 <本 skill 目录>/scripts/desk.py`。首次运行写 `~/.eo-skills/desk/config.json`：`roots` 扫哪些目录、`remotes`（`[{"name": "…", "ssh": "<ssh 别名>"}]`，要能免密 ssh 且对方有 python3）、`refresh` 秒数、`out` 页面位置、`stale_days` 多久算停住
-2. 常驻刷新：`pgrep -f "desk.py --watch"` 没有结果 → `nohup python3 <本 skill 目录>/scripts/desk.py --watch >/dev/null 2>&1 &`；停止用 `pkill -f "desk.py --watch"`
+1. 生成：`python3 <本 skill 目录>/scripts/desk.py`。首次运行写 `~/.eo-skills/desk/config.json`：`roots` 扫哪些目录、`remotes`（`[{"name": "…", "ssh": "<ssh 别名>", "skip": ["~/projects/<只是同步副本的仓库>"]}]`，要能免密 ssh 且对方有 python3）、`refresh` 秒数、`out` 页面位置、`stale_days` 多久算停住
+2. 常驻刷新：`pgrep -f "desk.py --watch"` 没有结果 → macOS 跑 `python3 <本 skill 目录>/scripts/desk.py --autostart on`（登录后自动刷新，挂了自动拉起；停用 `--autostart off`，pkill 会被立刻拉起）；其他系统 `nohup python3 <本 skill 目录>/scripts/desk.py --watch >/dev/null 2>&1 &`，停止用 `pkill -f "desk.py --watch"`
 3. 给用户打开方式（macOS：`open ~/.eo-skills/desk/index.html`）。要在聊天里讲概况：读页面里 `id="data"` 那段 JSON，先答等你的事，再按项目说下一件事；不重算、不猜
 4. 页面上哪条不对 → 改它的源头（change.md、报告、路线图、backlog），不改页面
 
