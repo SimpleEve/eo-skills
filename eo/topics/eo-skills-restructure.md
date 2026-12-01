@@ -91,7 +91,7 @@ updated: 2026-12-01
 
 ## 查到的事实
 
-- v4 在 eve-agent 机器 `/Users/agent-eve/projects/eo-skills` 的本地分支 `v4`（4 个提交，未推送）；删 2.8 万行，8 个 skill，单篇 30–65 行
+- v4 曾在 eve-agent 机器 `/Users/agent-eve/projects/eo-skills` 的本地分支 `v4`（4 个提交，未推送）；删 2.8 万行，8 个 skill，单篇 30–65 行。12-01 用户确认不要了，分支已删（最后提交 9235786）
 - 近 75 天调用次数（Claude Skill 调用 + Codex `$eo-*`）：review 235、test 183、fix 139、implement 103、change-review 60、doc-manager 55、change 33、loop 31、archive 29、project-init 23、brainstorming 22、backlog 20、handoff 9、recall 4、design 4、project-record 0
 - 18 个接入项目：8 个 vault、10 个本地 `.eo-project/`；5 个开着 GitHub 同步
 - anti 的 AGENTS.md 99 行，约 50 行是 4 段注入块；cmax 311 行
