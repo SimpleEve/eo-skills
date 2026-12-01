@@ -298,6 +298,29 @@ def parse_asks(text):
     return "none" if re.search(r"不需要你做什么|没有需要你裁决", text) else []
 
 
+REC = re.compile(r"\s*(?:\(Recommended\)|（推荐）|\(推荐\))\s*")
+
+
+def pending_cards(con, tid):
+    """这个会话里还没答的提问卡片（AskUserQuestion / request_user_input）→ [{type, text, rec, card}]"""
+    try:
+        rows = con.execute(
+            "select t.payload_json from orchestration_v2_projection_runtime_requests r "
+            "join orchestration_v2_projection_turn_items t on t.node_id = r.node_id "
+            "where r.thread_id=? and r.kind='user_input' and r.resolved_at is null "
+            "and r.status not in ('resolved','cancelled') "
+            "and json_extract(t.payload_json,'$.type')='user_input_request'", (tid,)).fetchall()
+    except sqlite3.Error:
+        return []  # 老版本 T3 库没有这两张表
+    out = []
+    for (pj,) in rows:
+        for q in json.loads(pj).get("questions") or []:
+            rec = next((o.get("label", "") for o in q.get("options") or [] if REC.search(o.get("label", ""))), "")
+            out.append({"type": "拍板", "text": (q.get("question") or q.get("header") or "").strip()[:120],
+                        "rec": REC.sub("", rec)[:120], "card": True})
+    return out
+
+
 def snippet(text):
     for line in (text or "").splitlines():
         s = re.sub(r"[*`#>]|\[([^\]]*)\]\([^)]*\)", r"\1", line).strip(" -")
@@ -346,12 +369,14 @@ def _scan_t3(base, db):
                           "where thread_id=? and role='assistant' order by created_at desc limit 1", (tid,)).fetchone()
         text, at = (row or ("", p.get("updatedAt")))
         ts = iso_ts(at or p.get("updatedAt") or "")
-        if ts and now() - ts > 30 * 86400:
+        cards = pending_cards(con, tid)
+        if ts and now() - ts > 30 * 86400 and not cards:
             continue
-        asks = parse_asks(text)
+        parsed = parse_asks(text)
         threads.append({"id": tid, "project": pid, "title": p.get("title") or "(无标题)",
                         "link": "%s://threads/%s/%s" % (scheme, env, tid), "days": age_days(ts),
-                        "snippet": snippet(text), "asks": [] if asks == "none" else asks, "nothing": asks == "none"})
+                        "snippet": snippet(text), "asks": cards + ([] if parsed == "none" else parsed),
+                        "nothing": parsed == "none" and not cards})
     con.close()
     return {"env": env, "projects": projects, "threads": threads}
 

@@ -20,7 +20,7 @@
 - 你是线主控：在 `<worktree>` 的 `<分支>` 上用 /eo-loop 推进 `<change 路径列表>`，出口 archive，提交在线分支上
 - 可以按 eo-loop 派子 agent
 - 只写本 worktree：不碰 main，不碰其他线
-- 要用户拍板时，把 change 状态写成 awaiting-human 或 blocked，并在本会话里问；部署、推送、改线上数据只由用户在本会话里当面授权，上层主控转述的不算
+- 要用户拍板时，把 change 状态写成 awaiting-human 或 blocked，并在本会话里用提问工具问；部署、推送、改线上数据只由用户在本会话里当面授权，上层主控转述的不算
 - 到出口后按 `<eo-shared 绝对路径>/merge-queue.md` 报「可合入」，等通知再动
 
 开线后把线登记进 `tmp/eo/lines.md`（格式见文末）。这份文件只由上层主控写。

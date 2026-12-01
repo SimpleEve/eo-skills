@@ -46,7 +46,7 @@ description: |
 - 报告有未决 P0 / P1 或测试失败 → 原 impl worker 走 /eo-fix 循环内分支（修复写进 implement.md「修复回执」）→ 回**原**闸门增量复核
 - 人工验收打回 → 同上；方案需实质修订 → eo-change 回炉
 
-**打地鼠裁决门**：同一 change 修复 ≥2 轮且各轮失败位置互不相同，或修复 ≥3 轮 → 停下给用户四选一：a) 全链审查（链路类缺陷缺省推荐）b) 继续逐点修 c) 卡点检查（新鲜上下文做根因分类）d) 回炉。总控不代答、不默认继续。
+**打地鼠裁决门**：同一 change 修复 ≥2 轮且各轮失败位置互不相同，或修复 ≥3 轮 → 停下用提问工具给用户四选一（[../eo-shared/reply-contract.md](../eo-shared/reply-contract.md) §1.1）：a) 全链审查（链路类缺陷缺省推荐）b) 继续逐点修 c) 卡点检查（新鲜上下文做根因分类）d) 回炉。总控不代答、不默认继续。
 
 收敛时按 [references/reporting.md](references/reporting.md) 发完整交付汇报。
 

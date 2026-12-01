@@ -296,7 +296,7 @@ function projectPage(p) {
   }
   const ss = d.sessions;
   const sess = ss.length ? `<div class="sess"><h3>没收尾的会话 ${ss.length}<span>按停了多久排；最后一条回复写了「要你做的」才算等你；点标题回到会话</span></h3>
-    ${ss.map(s => `<div class="sr"><span><a href="${esc(s.link)}">${esc(s.title)}</a></span><span class="s">${s.asks.length ? s.asks.map(a => `<span class="tag warn">${a.type}</span> ${esc(a.text)}${a.rec ? ` <span class="none">推荐：${esc(a.rec)}</span>` : ""}`).join("<br>") : s.nothing ? `<span class="tag">不用你做事</span> 可以收尾` : esc(s.snippet)}</span><span class="ag">${daysTxt(s.days)}</span></div>`).join("")}</div>` : "";
+    ${ss.map(s => `<div class="sr"><span><a href="${esc(s.link)}">${esc(s.title)}</a></span><span class="s">${s.asks.length ? s.asks.map(a => `<span class="tag warn">${a.type}</span> ${esc(a.text)}${a.rec ? ` <span class="none">推荐：${esc(a.rec)}</span>` : ""}${a.card ? ` <span class="none">· 卡片待答</span>` : ""}`).join("<br>") : s.nothing ? `<span class="tag">不用你做事</span> 可以收尾` : esc(s.snippet)}</span><span class="ag">${daysTxt(s.days)}</span></div>`).join("")}</div>` : "";
   return `
     <div class="top"><a class="back" href="#/">← 全部项目</a><h1>${esc(p.name)}</h1><span class="sub">${esc(p.machine)} · ${esc(p.root)} · 最近提交 ${daysTxt(p.lastDays)}</span><span class="live"><i></i>生成于 ${D.generated}${SA && D.refresh ? ` · 每 ${D.refresh} 秒刷新` : ""}</span></div>
     ${hero}${road}${bar}${mx}${sess}`;
