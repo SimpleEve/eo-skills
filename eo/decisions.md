@@ -50,7 +50,7 @@
 - 为什么：复制进项目的模板改了之后旧项目拿不到，各份慢慢不一样；放个人目录两台机器难同步，放全局 CLAUDE.md 只有 Claude 能读且每轮占上下文。准入从宽会把只在原项目成立的做法推给别的项目
 - 来源：议题 eo-skills-restructure T22–T25
 
-## D12 两层主控做成 eo-loop 的上一层，合入排队写进 eo-shared（2026-11-30）
+## D12 两层主控做成 eo-loop 的上一层，合入排队写进 eo-shared（2026-11-30，已被 D14 撤销）
 - 定了什么：多件互不依赖的工作同时推进时，喊 /eo-loop 的会话当上层主控，拆成「线」，每条线开一个顶层会话跑普通 eo-loop；开线前 change 先问完并提交，同时 ≤3 条线；合入时线主控在自己 worktree 里 `git merge main` 并当场解冲突，上层主控只做 `--ff-only`；main 上也失败的测试列出不拦。规则在 `eo-loop/references/lines.md` 与 `eo-shared/merge-queue.md`，开会话的方式是可插拔基底（t3-delegate、orca-orchestration、manual）
 - 为什么：子 agent 不能再派子 agent，一条线要从 change 跑到 archive，只能是独立会话；单开 skill 会和 eo-loop 抢触发说法。历史上冲突全由合并的一方当场解，「派回引入方」0 次；合入的主要成本是重跑，不是冲突
 - 来源：议题 eo-skills-restructure T30–T36；原型 `eo/prototype/2026-11-30-two-layer/`
@@ -59,3 +59,8 @@
 - 定了什么：新增 eo-desk。总览（一行一个项目）+ 项目页（一行一条泳道，列是在做 / 下一步 / 之后 / 积压 / 已完成），同一页面切换，样式用 eo-dashboard 的 token。本机脚本每 30 秒从 change 文件、报告、git、backlog、路线图和 T3 会话库重算，远端经 ssh 跑同一脚本；「下一件事」= 当前阶段第一个没勾的出口项，路线图格式写在 eo-shared/milestones.md
 - 为什么：常驻 agent 刷新费 token 且不稳；结构化信号为零时只能靠写下来的计划；按状态分列的看板抓不住重点（D8），用户要的是在哪、下一件、等谁
 - 来源：议题 eo-skills-restructure T37–T41
+
+## D14 撤掉两层主控，eo-loop 只有一层（2026-12-02）
+- 定了什么：删除 D12 的上层主控、线、开线基底与合入排队（`eo-loop/references/lines.md`、`eo-shared/merge-queue.md`、`manual` 基底、各基底的「开线」节）；eo-loop 只保留一个总控会话直接派 worker。同时推进几件互不相干的事，由用户自己开几个会话各跑 eo-loop。D12 里与层数无关的一条保留：并行批合流时冲突由合并的一方当场解，分类处理写进 granularity §6
+- 为什么：用户本来没想要多层调度，落地后成了 agent 套 agent；多一层就多一份会话成本和传话环节
+- 来源：议题 eo-skills-restructure T46

@@ -1,8 +1,7 @@
 ---
 substrate: t3-delegate
-适用: 总控跑在 T3 Code 里，节点或线要交给 T3 子线程（可跨 provider、跨模型）
-开会话: 是
-updated: 2026-11-30
+适用: 总控跑在 T3 Code 里，节点要交给 T3 子线程（可跨 provider、跨模型）
+updated: 2026-12-02
 ---
 
 ## 探测
@@ -12,13 +11,6 @@ T3 工具可用：`delegate_task` 能经工具搜索加载。每个会话第一�
 ## 派发
 
 `delegate_task`：`task` 写成自含的（子线程看不到总控的对话），不放密钥；`target` 填 provider、模型和选项；`mode` 用 async；记下返回的 `taskId` 和子线程链接。`isolation` 缺省 shared（在总控的 checkout 里干活）；并行 worker 用 `worktree`。
-
-## 开线
-
-- `delegate_task` 用 `isolation: "worktree"`，`title` 写「线 <slug>」，`task` 就是 lines.md ② 的启动语，并写明「本任务允许派子 agent」——不写的话子线程默认不派
-- 隔离 checkout 从总控当前提交切出，未提交的改动带不过去：先提交 change.md 再开线，开线后核对 HEAD
-- 线要用户拍板时，用户直接在该子线程里答；上层主控在汇报里给出子线程链接
-- 传话：「轮到你」「main 已前进」用 `t3_thread_send` 发到该子线程（mode auto，线空闲时会起新一轮）；线报「可合入」就是它这一轮的结束消息，用 `t3_thread_read` 读
 
 ## 等待与观测
 

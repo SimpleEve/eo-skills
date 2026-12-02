@@ -1,7 +1,7 @@
 ---
 name: eo-loop
 description: |
-  eo 流程总控：按用户意图圈一段（入口节点 → 出口节点 → 收敛标准），把 eo-change / eo-implement / eo-archive 及可选闸门（eo-review 方案审查 / eo-test / eo-review 代码审查）派发到可插拔执行基底上推进至收敛，窗口化汇报进度；多件互不依赖的工作要同时推进时当上层主控，每条线开一个会话、排队合回 main。触发：eo-loop / 串起来跑 / 循环推进到收敛 / 总控调度 / 这几件并行推进 / /eo-loop。
+  eo 流程总控：按用户意图圈一段（入口节点 → 出口节点 → 收敛标准），把 eo-change / eo-implement / eo-archive 及可选闸门（eo-review 方案审查 / eo-test / eo-review 代码审查）派发到可插拔执行基底上推进至收敛，窗口化汇报进度。触发：eo-loop / 串起来跑 / 循环推进到收敛 / 总控调度 / /eo-loop。
   NOT FOR: 单点动作（直接调对应 eo-* skill）；派出去不再监督的完全交接（orca-cli full handoff）；bug 口喷（/eo-fix）。
 ---
 
@@ -19,7 +19,6 @@ description: |
 
 从用户话语确定**入口节点、出口节点、收敛标准**。默认主路 `change → implement → archive`；change 的 `gates` 里挂了闸门就在对应位置插入：方案审查在 implement 之前，测试与代码审查在 implement 之后**同时派发**（各写各的报告、互不读对方）。地图是 conventions §3 状态机。三要素判不出 → 先查偏好文件补缺省；仍缺 → 按 [../eo-shared/questioning.md](../eo-shared/questioning.md) 问一次。
 
-- **要同时推进 ≥2 条互不依赖的工作**：本会话当上层主控，按 [references/lines.md](references/lines.md) 拆线、每条线开一个会话、排队合回 main，本会话不派节点；被开出来的线会话照本文件跑
 - **入口是已确认的 change 序列**（带「依赖 #N」）：按依赖序串行推进（无标注 = 串行），节点边界 = 观测点
 - **随手小改先过 trivial 闸**：按 [../eo-shared/granularity.md](../eo-shared/granularity.md) §2 判定，trivial → 总控直改（要起环境验证才派原 impl worker），`fix:` / `ui:` 前缀，不进状态机；让活跃 change 的 AC 文本与实际不符时顺手就地精化
 - **举例措辞**：用户说「比如 / 之类 / 例如」= 形态未定，先回 eo-change 把形态钉下来再派实施，例子不得当定稿进派发 prompt
@@ -27,7 +26,7 @@ description: |
 
 ## ② 选基底
 
-每个节点的执行者与模型：**本次用户指定 > 偏好文件 > 探测选定**。基底无内置倾向：运行时 `ls references/substrates/*.md`（排除 `_template.md`；`manual.md` 只用来开线），按各文件「探测」节确认可用；没指定且偏好未命中 → 列出可用基底供选。开跑前列出「节点 → 基底 / 模型」与依据，问一次「按此跑？」。
+每个节点的执行者与模型：**本次用户指定 > 偏好文件 > 探测选定**。基底无内置倾向：运行时 `ls references/substrates/*.md`（排除 `_template.md`），按各文件「探测」节确认可用；没指定且偏好未命中 → 列出可用基底供选。开跑前列出「节点 → 基底 / 模型」与依据，问一次「按此跑？」。
 
 ## ③ 派发、路由与风险升级
 
@@ -62,7 +61,7 @@ description: |
 
 ## 执行基底
 
-一个基底一个文件，在 `references/substrates/`，每个必须含五节（照 `_template.md`）：探测 / 派发 / 等待与观测 / 回收 / 已知陷阱；能开会话的（文件头 `开会话: 是`）另有「开线」节。运行时新学的坑记 `~/.eo-skills/loop/traps/<基底名>.md`。
+一个基底一个文件，在 `references/substrates/`，每个必须含五节（照 `_template.md`）：探测 / 派发 / 等待与观测 / 回收 / 已知陷阱。运行时新学的坑记 `~/.eo-skills/loop/traps/<基底名>.md`。
 
 - **只走交互式通道**：总控会话内 subagent，或 orca 交互终端 + dispatch。严禁 `codex exec`、`claude -p` 等一次性调用承载节点
 - **派发 prompt 写目标不写步骤**：节点 skill 名、change 目录路径、本轮收敛标准、必要输入；命中执行守卫再附控制包；不要求中途回报。回归范围按影响面（只写受影响的测试与常规绿灯），全量回归在线段收口时单独派一次

@@ -60,6 +60,7 @@ updated: 2026-12-01
 | T43 | 「要你做的」加 emoji、讲清楚：类型和 emoji 固定配对（❓ 拍板、📣 转告、👀 验收、✋ 动手，标题 📌，没事写 ✅）；写给没看过过程的人，讲事情和后果，命令、路径、提交号、内部术语不进这一段；拍板必带背景和推荐 | 用户：满屏文字会跳过去；上下文不够、讲得太生硬 | 12-01 |
 | T44 | 观测台在 macOS 开机自启：`desk.py --autostart on/off`（launchd，进程退出自动拉起）；远端可配 `skip` 排除只是同步副本的仓库 | 手动启动的进程重启电脑就停，页面停在旧数据；eve-agent 的 eo-skills 是本机推过去的副本 | 12-01 |
 | T45 | 要用户拍板的一律调提问工具（Claude Code：AskUserQuestion；Codex：request_user_input），不在正文列问题；一次 ≤4 题（questioning 每轮上限由 6 改 4），推荐项第一个标「（推荐）」，题面自带背景，原文放选项预览；「要你做的」只留验收 / 动手 / 转告，补充说明用下一级列表；没有提问工具才退回正文写 ❓ 拍板。观测台直接读 T3 库里没答的卡片 | 用户：正文里的问题满屏文字看不到，卡片才看得见；正文续行会挤成一段（截图）。T3 库已存卡片题面、选项与答复，比解析正文可靠 | 12-01 |
+| T46 | 撤掉两层主控（T30–T36、D12），eo-loop 只有一层：一个总控会话直接派 worker；几件互不相干的事同时做，用户自己开几个会话。只留「并行批冲突由合并方当场解」，写进 granularity §6 | 用户：本来没想做多层调度，结果成了 agent 套 agent | 12-02 |
 | T30 | 白板视觉取 tldraw / Excalidraw：近白画布、近黑墨线、四种马克笔色与便利贴，深色整张反相；字体用 IBM Plex Sans + 系统黑体，手绘感只留在线条上 | 用户：手写中文字体太花 | 11-30 |
 | T31 | 交互：一整张画布，「下一步」边讲边画、镜头跟随；随时拖动缩放看全貌；带目录与全文搜索（荧光笔标命中，回车跳下一处） | 用户要求加搜索 | 11-30 |
 | T32 | 布局由引擎自动排，agent 只写内容；页面类型：流程图、时序图、状态图、关键参数表、为什么 / 取舍 / 会坏在哪三组便利贴；标题区放关键数字 | 用户：信息太少，要补系统架构、部署架构、设计方案、关键信息 | 11-30 |
@@ -89,7 +90,7 @@ updated: 2026-12-01
 ## 待定
 
 后续话题：
-- ③ 两层主控：规则已落地，等真实项目两条线试跑（T36）
+- ③ 两层主控：12-02 撤掉（T46 / D14）
 - ④ 观测台：eo-desk v1 已落地（T37–T41）；回复格式 T42 / T43，T43 被 T45 取代；T45 已写进四份全局配置（12-01，本机与 eve-agent）；开机自启 T44。新会话已开始照写（等你 6 → 16）
 
 ## 查到的事实
@@ -110,5 +111,5 @@ updated: 2026-12-01
 - 决策：D11（通用约束库）
 - 白板：`eo-whiteboard`（画 / 看 / 考，assets 引擎 + scripts/check.py）；第一页 sub2api `eo/whiteboard/clinepass-pool.html`
 - 观测台：D13；`eo-desk/`（SKILL.md、assets/desk.html、scripts/desk.py）、`eo-shared/milestones.md`；兔村 `eo-doc/milestones.md` 是第一份路线图；回复格式 `eo-shared/reply-contract.md` §1（T42）
-- 两层主控：D12；`eo-loop/references/lines.md`、`eo-shared/merge-queue.md`、基底 `t3-delegate.md` / `manual.md`，orca 基底补开线；granularity §6 去掉「冲突派回引入方」
+- 两层主控：D12，12-02 被 D14 撤销（lines.md、merge-queue.md、manual 基底、开线节已删；t3-delegate 留作普通节点基底）；granularity §6 保留「冲突由合并方当场解」
 - 落地：eo-skills main `0e0779e`；试点：sub2api 迁移完成（`fe0c5f714`，两个读生产手册的集成测试改路径后实跑通过）；通用约束库首批 7 篇，sub2api 调度篇拆成项目参数 + 引用
