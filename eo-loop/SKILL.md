@@ -45,6 +45,8 @@ description: |
 - 报告有未决 P0 / P1 或测试失败 → 原 impl worker 走 /eo-fix 循环内分支（修复写进 implement.md「修复回执」）→ 回**原**闸门增量复核
 - 人工验收打回 → 同上；方案需实质修订 → eo-change 回炉
 
+**跨批合流核验**（[../eo-shared/change-hygiene.md](../eo-shared/change-hygiene.md)）：线段包含 ≥2 个关联 change 序列或同层并行批，且触及共享模块或跨批状态交互时，单批审查与归档之外，在合流收口前可派**独立 `/eo-review` 代码审查 worker**（与各批 impl worker 隔离，基线覆盖整段合流区间，不局限于单张 change.md 局部视角）核验共享事实源一致性、同构对称路径与「上游新输出 → 下游状态输入」组合边界；总控自身仍只读该节点的路由事实，不打开完整 diff 兼任审查。发现阻塞项照走上方 `/eo-fix` 回路。
+
 **打地鼠裁决门**：同一 change 修复 ≥2 轮且各轮失败位置互不相同，或修复 ≥3 轮 → 停下用提问工具给用户四选一（[../eo-shared/reply-contract.md](../eo-shared/reply-contract.md) §1.1）：a) 全链审查（链路类缺陷缺省推荐）b) 继续逐点修 c) 卡点检查（新鲜上下文做根因分类）d) 回炉。总控不代答、不默认继续。
 
 收敛时按 [references/reporting.md](references/reporting.md) 发完整交付汇报。

@@ -64,3 +64,7 @@
 - 定了什么：删除 D12 的上层主控、线、开线基底与合入排队（`eo-loop/references/lines.md`、`eo-shared/merge-queue.md`、`manual` 基底、各基底的「开线」节）；eo-loop 只保留一个总控会话直接派 worker。同时推进几件互不相干的事，由用户自己开几个会话各跑 eo-loop。D12 里与层数无关的一条保留：并行批合流时冲突由合并的一方当场解，分类处理写进 granularity §6
 - 为什么：用户本来没想要多层调度，落地后成了 agent 套 agent；多一层就多一份会话成本和传话环节
 - 来源：议题 eo-skills-restructure T46
+
+## D15 变更卫生契约落 eo-shared 单一来源，走被动 eo 块与四处流程检查点双通道（2026-12-06）
+- 定了什么：新增 `eo-shared/change-hygiene.md` 收敛三条全局不变量（共享事实源前置 / 同构面闭环 / 组合边界复核）；AGENTS.md 的 `eo` 块放一行压缩版兜底直改，流程侧分别落进 `granularity §6` 第三条互不干扰判据、`eo-implement` / `eo-fix` 自检、`eo-review` 方案与代码审查、以及 `eo-loop` 多 change 序列或并行批合流收口的独立 `eo-review` 核验（总控自身仍只消费路由事实，不读完整 diff）
+- 为什么：「物理文件不相交」消不掉语义耦合，单步审查被局部规格锚定会漏掉同构旁路与跨模块状态交接；只塞常驻提示词会被长流程稀释，让总控亲审 diff 又破坏无状态与三不做，双通道加独立审查节点成本最低且各守边界

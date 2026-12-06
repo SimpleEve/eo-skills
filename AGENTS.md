@@ -40,5 +40,6 @@
 - 新需求或改功能用 /eo-change，串起来跑用 /eo-loop，修 bug 用 /eo-fix
 - 你说「记下来」时用 /eo-record：决策写 eo/decisions.md，规则写 eo/handbook/constraints/（换到同类项目也成立的进通用库），待办写 eo/backlog.md
 - 表里写「通用：x」的，读 ~/.agents/skills/eo-shared/constraints/x.md；本项目用到哪些见 eo/handbook/INDEX.md
+- 多处或多步改动守三条变更卫生（详见 ~/.agents/skills/eo-shared/change-hygiene.md）：共享事实源前置抽唯一定义 / 同构对称路径同步闭环 / 跨批合流复核「上游新输出→下游状态输入」
 - 长任务收尾按四条汇报：做了什么 / 为什么 / 产出在哪 / 遇到的问题
 <!-- eo:end -->
