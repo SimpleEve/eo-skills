@@ -21,7 +21,7 @@ description: |
    - **人工项**：按 [../eo-shared/acceptance.md](../eo-shared/acceptance.md)——非空则 acceptance.md 必须存在且与人工项一一对应；用户勾的直接有效，agent 代勾须有确认记录；验收基线之后有改变人工项行为的提交 → 受影响项按未勾
    - **阻塞项不通过或未验** → 禁止归档，三选一：**补齐**（推荐：回 /eo-fix 循环内分支或 implement，status 置回 implementing）/ **显式豁免**（写进「风险与开放问题」节，验收单同项标豁免）/ **终止归档**
    - **非阻塞项不通过** → 记入 `eo/backlog.md`，不挡归档
-3. **闸门核验**：frontmatter `gates` 里每个闸门的报告都在且结论通过（无 open 的 P0 / P1 / 失败项，`waived` 不算）；缺失或不通过 → 提示补跑或显式豁免
+3. **闸门核验**：frontmatter `gates` 里每个闸门的报告都在且结论通过（无 open 的 P0 或测试失败项，`waived` 与默认延后的 P1 不阻塞，除非用户显式要求清 P1）；缺失或不通过 → 提示补跑或显式豁免
 4. **brief 与最终交付一致**：不符就地改写（写法见 [../eo-shared/change-protocol.md](../eo-shared/change-protocol.md) §3）
 5. **交付汇报与确认提问同条发出**：
    - 回复契约四条（[../eo-shared/reply-contract.md](../eo-shared/reply-contract.md)），「主要产出」引用已有证据：implement.md 的入口与自验、test.md 结论、`shots/` 截图、acceptance.md——引用不重建
@@ -44,7 +44,7 @@ description: |
 
 按第一层播报过、用户确认过的清单执行，没有的项跳过：
 
-1. **backlog**：implement.md / test.md / review.md 非阻塞观察里去向为「记入 eo/backlog.md」的，加上 §2 不通过的非阻塞项，各追加一行（日期 + 一句话 + 来源 `#NN`）
+1. **backlog**：implement.md / test.md / review.md 非阻塞观察及延后 P1 里去向为「记入 eo/backlog.md」的，加上 §2 不通过的非阻塞项，各追加一行（日期 + 一句话 + 来源 `#NN`）
 2. **eo/docs/**：本 change 改变了某模块「现在怎么工作」→ 更新 `eo/docs/modules/<模块>.md` 对应节（四节格式见 [../eo-shared/layout.md](../eo-shared/layout.md) §6）；新模块就新建一篇并在 `eo/docs/README.md` 挂一行。只写现状，不写过程
 3. **milestones**：change 属于某个阶段 → 勾 `eo/docs/milestones.md` 对应出口项；阶段全部完成 → 状态改完成、下一阶段改进行中，更新 AGENTS.md「当前阶段」行（格式见 [../eo-shared/milestones.md](../eo-shared/milestones.md)）
 4. **议题**：change 来自某个议题 → 在议题「产出」节标记完成；议题的 change 全部归档 → `status: settled`

@@ -78,7 +78,7 @@ description: |
 
 ## 循环内分支（test / review / 验收打回的反馈修复）
 
-适用：test.md 有 open 失败项、review.md 有 open P0 / P1、acceptance.md 有「不通过」项。由 /eo-loop 派给**原 impl worker**，或会话内直接调用。完整步骤（熔断检查、免定位、双向取证、写修复回执、交接、卡点检查子流程）见 [references/in-loop.md](references/in-loop.md)。三条要点：
+适用：test.md 有 open 失败项、review.md 有 open P0（或用户显式要求清的 P1）、acceptance.md 有「不通过」项。由 /eo-loop 派给**原 impl worker**，或会话内直接调用。完整步骤（熔断检查、免定位、双向取证、写修复回执、交接、卡点检查子流程）见 [references/in-loop.md](references/in-loop.md)。三条要点：
 
 - **只声明 fixed**：修复写进 implement.md「修复回执」节；verified 由原闸门复核时在自己的报告里改，本分支不碰 test.md / review.md
 - **修前熔断检查**：同一 change 修复轮次 ≥3，或各轮失败位置互不相同 → 停，交用户裁决

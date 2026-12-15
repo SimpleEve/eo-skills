@@ -52,4 +52,5 @@
 
 - `fixed` 只能由修复方（implement.md「修复回执」节）声明，报告里的状态由闸门自己在复核时改：fixed 复验通过 → verified，没过 → 回 open
 - `waived` = 用户当场裁决不修，附原话要点，不阻塞
+- 仅 P0 与测试失败项默认阻塞；P1 默认非阻塞，在表后注明建议去向（本 change 内 / 某个后续 change / 记入 eo/backlog.md），除非用户显式要求清 P1
 - 非阻塞观察写在表后，每条注明建议去向：本 change 内 / 某个后续 change / 记入 eo/backlog.md
